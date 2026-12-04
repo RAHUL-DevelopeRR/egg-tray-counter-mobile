@@ -35,7 +35,12 @@ test('observe: a 0.4.11 count without credentials is answered as the open Worker
   assert.equal(inference.calls, 6);
   assert.equal(bucket.stored(`scans/${scanId}/`), 6);
   assert.equal(bucket.readJson(jobKey(scanId)), null);
-  assert.deepEqual(bucket.keys(PREFIX), []);
+  // Worker 0.7.2 (recovered 3 Dec 2026 from staging 90378ddb) stores each open answer, one object per count, under
+  // <state>/answers/<scan>/ with kind open_answer. Still no job, and nothing else under the state prefix.
+  const answers = bucket.keys(PREFIX);
+  assert.equal(answers.length, 2);
+  assert.ok(answers.every(key => key.startsWith(`${PREFIX}answers/${scanId}/`)), JSON.stringify(answers));
+  assert.ok(answers.every(key => bucket.readJson(key).kind === 'open_answer'));
   assert.equal(logs.filter(line => line.includes('"observe_open_request"') && line.includes('scans/count')).length, 2);
   // The baseline (no contract) and cell-identity generations stay open too.
   assert.equal((await postScan(env, crypto.randomUUID(), {}, 0, {contract: null})).status, 200);
@@ -155,8 +160,14 @@ test('observe: results, listings, archive and the per-scan manual count need a c
   for (const path of [`/v1/scans/${scanId}/result`, `/v1/scans/${scanId}/manual-count`]) {
     assert.equal(await code(await call(env, path)), 'device_credentials_required', path);
   }
-  // The open count made no job: the result route says so to the admin.
-  assert.equal(await code(await call(env, `/v1/scans/${scanId}/result`, {headers: adminHeaders()})), 'scan_not_found');
+  // The open count made no job. Since Worker 0.7.2 the result route gives the admin the stored open answer instead
+  // of scan_not_found (the answer is kept under <state>/answers/); a device still gets no fallback.
+  const adminResult = await call(env, `/v1/scans/${scanId}/result`, {headers: adminHeaders()});
+  assert.equal(adminResult.status, 200);
+  const stored = (await adminResult.json()).stored_answer;
+  assert.equal(stored.source, 'open_upload');
+  assert.equal(stored.answers, 1);
+  assert.equal(await code(await call(env, `/v1/scans/${scanId}/result`, {headers: deviceHeaders(await activeDevice(env, 7))})), 'scan_not_found');
   const upload = (headers) => call(env, '/v1/diagnostics/upload', {method: 'POST', headers: {'content-type': 'application/octet-stream', ...headers},
     body: new Uint8Array(10)});
   assert.equal(await code(await upload({})), 'device_credentials_required');

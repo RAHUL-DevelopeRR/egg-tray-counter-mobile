@@ -468,7 +468,7 @@ type SpanColumn = { column: number; model_boxes: number; span_count: number; wal
   rim_count?: number | null; rim_confidence?: number | null; top_box_scale?: number; walk_filled_beside_tall?: number;
   box_levels?: number; weak_levels?: number };
 type FaceColumn = { layers: number; filled: number; doubts: string[]; scale: number; recessed: boolean; count_agreement: boolean; reason: string | null; source: string };
-type CellReading = { face: string; layers: number; gap_filled: number; doubts: string[]; trusted: boolean };
+type CellReading = { face: string; layers: number; gap_filled: number; doubts: string[]; trusted: boolean; set_aside?: string };
 type Cell = { x: number; y: number; status: string; layers: number | null; source: string; filled_layers?: number; verified?: boolean;
   readings?: CellReading[]; hidden?: boolean; assumed_layers?: number | null; assumed_range?: [number, number | null] | null;
   assumed_from?: string | null; neighbours?: { x: number; y: number; layers: number }[]; flags?: string[];
@@ -756,7 +756,7 @@ function assumeHidden(cells: Cell[], X: number, Y: number, height: number | null
 // "confirmed": every block that uses the rule is at most estimated.
 type RuleBasis = "two_faces" | "strict_sides" | "doubted_allowed" | "any_photo";
 type RuleOptions = { basis: RuleBasis; plurality: boolean; coverRange: boolean; taller: "withhold" | "note";
-  backCorner: "withhold" | "warn"; oneSide: "withhold" | "wall_full"; heightRange: [number, number] | null };
+  backCorner: "withhold" | "warn"; oneSide: "withhold" | "wall_full"; heightRange: [number, number] | null; stackBehind?: boolean };
 // Decision 3 (open; default (a)): basis "two_faces" = (a), "strict_sides" = (a') a side that repeats the front never
 // counts, "any_photo" = (b) two stacks in any photo, no back corner needed, "doubted_allowed" = (c) as (a) with doubted and
 // gap-filled readings. Decision 4 (answered "sometimes"): coverRange on, plurality guard off. Decisions 5 (taller), 6
@@ -801,7 +801,9 @@ function stackingRule(cells: Cell[], X: number, Y: number, sidesSeen: string[], 
     conflicts.push({ ...conflict, check });
     rule.withheld_reason ??= check;
   };
-  const readings = (c: Cell) => (c.readings ?? []) as CellReading[];
+  // A reading set aside as showing the stack behind is not a reading of this stack. Nothing is set aside unless the
+  // test-only option stackBehind is on (buildBlock), so by default this filter removes nothing.
+  const readings = (c: Cell) => (c.readings ?? []).filter(r => !r.set_aside);
   const isFace = (c: Cell) => !c.hidden && c.status === "observed";
   // The 0.7.1 doubts do not count here (ruleDoubts): every use below would otherwise release or change a number.
   const unDoubted = (r: CellReading) => !r.gap_filled && !ruleDoubts(r.doubts).length;
@@ -939,6 +941,94 @@ function blockResult(width: number | null, depth: number | null, facesUsed: stri
     conflicts, ambiguities, rescan_cells: rescan, note: BLOCK_NOTE, rule };
 }
 
+// ---- Research, NOT RELEASED: the stack behind a short front corner (known gap FR13; field visit of 20 Nov 2026, AI
+// visual counts). The rule below is OFF by default. It runs only with the test-only rule option stackBehind
+// (RuleOptions), which no request can set: Worker 0.7.2 as the server runs it answers as 0.7.1 does, and a corner the
+// front and a side photo read more than one layer apart stays a "corner height differs" conflict.
+// WHY IT IS OFF (independent review, 21 Nov 2026): it can release a wrong total that 0.7.1 withheld. When the front
+// photo gives no box to the TOP tray(s) of a front-corner stack, with nothing else to show for it, and the side photo
+// reads the height of the other front stacks, the corner's boxes are exactly those of a shorter stack (same pitch,
+// same floor, a top lower by the unboxed trays). Every condition below then holds, the conflict that withheld the scan
+// is gone, and the total comes out low by the unboxed trays: one top box removed from the short corner of the field
+// scans this rule was built for gives 26 for a counted 27. A single top tray without a box is common on the saved
+// photos (10 of 83 columns read with no flag are one tray low). No condition on the FRONT photo can close this:
+// a stack that lost its top boxes and a shorter stack are the same boxes.
+// WHAT TURNING IT ON NEEDS: (1) evidence in the SIDE photo itself that it shows two stacks, best as a second reading
+// of the corner: split the side column where the boxes become narrower and closer together, count the near (lower)
+// part and require it to equal the front reading; (2) a reason sentence that says only what is known (the one below
+// is untrue when the side photos were taken from the opposite ends, as on one field scan); (3) a decision on gallery
+// uploads, which the rule accepts as written; (4) hand counts from a farm visit, covered stacks and rows of one height
+// included; then the old-against-new comparison again. Until then: tests only (test/stack_behind.test.mjs).
+// The rule: a face photo shows, for each column, the tallest stack along its line of sight. A side photo taken at the
+// end of the front row looks along that row, so its reading of the front corner is an upper bound: a corner stack of
+// 12 with a stack of 15 beside it reads 15 from the end (the 12 plus the three rows of the 15 showing above it), while
+// the front photo reads the 12 and the 15 side by side. The two photos do not disagree, yet the answer is a "corner
+// height differs" conflict that no retake can clear. With the option on, the corner takes the FRONT reading only when
+// all of these hold:
+//   (a) the front reading is lower than the side reading, by more than one layer;
+//   (b) the front reading is clean (no doubt of any kind, no gap-filled layer, no retake reason, not set back) and the
+//       front photo passed the capture check (unknown counts as not passed);
+//   (c) the tallest of the other stacks of the front row is read cleanly by the front photo, and the side reading is
+//       within STACK_BEHIND_LAYERS of it (the stack the side photo is taken to show);
+//   (d) the front photo itself shows a shorter stack (stackBehindExtent below). Measured on the corner's column and on
+//       the column of that tallest stack, both of the front photo, in units of the corner column's layer pitch:
+//       - pitch: the two layer pitches agree within STACK_BEHIND_PITCH (15%). Two stacks of one front row are equally
+//         far from the camera. On the saved faces two clean columns of one photo differ by at most 8% side by side and
+//         14% anywhere in the photo (180 pairs; the three field cases: under 1%). A column thinned to every second box
+//         differs by about 100%. The under-read columns on record differ from the columns of their photo by 13% to 61%
+//         (farm photo 143: 13%, 16%, 18%; photo 033: 17% to 61%), so the pitch does not separate every one of them
+//         by itself: the top and the floor do;
+//       - top: the corner's top box lies LOWER in the photo than the tall stack's, by 0.6 to 1.4 x (the difference of
+//         the two readings x the pitch), and within STACK_BEHIND_TOP pitches of that difference. A stack whose trays got
+//         boxes only in part is about as tall in the photo as its neighbour, so its top is not that much lower (photo
+//         143: 0.21, 0.44 and 0.65 of what its reading says, each more than a pitch short; photo 033: -0.12 to 0.05;
+//         thinned to every second box: -0.4 to 0.1). The three field cases measured 0.93, 0.98 and 0.96;
+//       - floor: the two bottom boxes lie within STACK_BEHIND_FLOOR pitches of each other (the three field cases: 0.28,
+//         0.07 and 0.33): the corner is not a stack whose lowest trays got no box.
+// The corner is then read by one photo only: never marked as seen cleanly by two, an ambiguity is recorded with the
+// three measurements, and the total is at most "estimated". The side reading is kept on the cell as set aside; the
+// stacking rule does not see it. No expected height is used: every number is a reading or a box position of this scan.
+// A side reading that carries a retake reason of its own (20 Nov, one scan: the two-stacks reason of 0.7.1) is not
+// set aside: that gate is older than this rule and stands.
+// KNOWN LIMIT, not closed by (d), and the reason the rule is off (see the top of this note): a front photo that gives
+// no box to the corner's TOP trays while the side photo is right. In a block whose stacks are all one height the side
+// reading equals the neighbours' height, (c) holds, and the total released is low by the unboxed trays
+// (test/stack_behind.test.mjs, the test marked KNOWN LIMIT). Two or more top trays lost with no flag were not seen on
+// the saved photos (0 of 83 columns read with no flag); that is not seen, not excluded, and one lost tray is enough
+// when the side photo reads one more (a cover tray boxed, a neighbour one tray taller, a corner that really is short).
+// Not built: the mirror case (the front photo's corner column showing a taller stack of the side column behind it,
+// the side photo reading the corner lower). It would release the SIDE photo's reading, and nothing ties a side photo
+// to the block: the phone heading confirms a turn, not which end or which block was photographed (20 Nov: two scans
+// with the side photos taken from the opposite ends). The front photo is the block's front row by definition.
+const STACK_BEHIND_LAYERS = 1;
+const STACK_BEHIND_FLOOR = 1;
+const STACK_BEHIND_TOP = 1;
+const STACK_BEHIND_PITCH = 0.15;
+const STACK_BEHIND_TOP_RATIO = [0.6, 1.4];
+
+/** Condition (d) of the stack-behind rule: `own` is the corner's column in the front photo, `beside` the column of the
+ * tallest other front stack, `layers` how many layers lower the corner reads. Positions are box centres; `top` and
+ * `floor` are positive when the corner's box lies lower in the photo. Pure: the numbers are returned for the record. */
+function stackBehindExtent(own: SpanColumn, beside: SpanColumn, layers: number) {
+  const pitch = own.pitch_px;
+  if (!(pitch > 0) || !(beside.pitch_px > 0) || !(layers > 0)) {
+    return { applies: false, failed: ["pitch", "top", "floor"], pitch_ratio: null, top_ratio: null, top_pitches: null, floor_pitches: null };
+  }
+  const pitchRatio = pitch / beside.pitch_px;
+  const topPitches = (own.y_first - beside.y_first) / pitch;
+  const topRatio = topPitches / layers;
+  const floorPitches = (own.y_last - beside.y_last) / pitch;
+  const failed: string[] = [];
+  if (Math.max(pitchRatio, 1 / pitchRatio) > 1 + STACK_BEHIND_PITCH) failed.push("pitch");
+  if (topRatio < STACK_BEHIND_TOP_RATIO[0] || topRatio > STACK_BEHIND_TOP_RATIO[1] || Math.abs(topPitches - layers) > STACK_BEHIND_TOP) failed.push("top");
+  if (Math.abs(floorPitches) > STACK_BEHIND_FLOOR) failed.push("floor");
+  return { applies: !failed.length, failed, pitch_ratio: round3(pitchRatio), top_ratio: round3(topRatio), top_pitches: round3(topPitches),
+    floor_pitches: round3(floorPitches) };
+}
+
+const stackBehindReason = (side: string, sideLayers: number, behind: number, front: number) => `the ${side.toUpperCase()} photo reads ${sideLayers} here: it shows the taller stack standing behind this one in the front row ` +
+  `(the front photo reads that stack ${behind}); the front photo's reading of this stack, ${front}, is used`;
+
 // trusted: per face, whether its readings may verify a stack (null: all, for callers without capture provenance);
 // duplicates: a face whose photo repeats an earlier face's (see duplicateViews).
 // meta.captureIds: per face, the capture it came from (a copy carries the original's id, so two readings of one
@@ -977,6 +1067,25 @@ function buildBlock(straightCols: SpanColumn[], leftCols: SpanColumn[], rightCol
     (f ?? []).forEach((col, y) => add(`${xi},${y}`, { col, name, behind: `${xi + dx},${y}` }));
   }
   const FACE_ORDER = ["straight", "left", "right"];
+  // Research, off by default (see the note above stackBehindExtent): the side reading of a front corner that shows the
+  // taller stack behind it. Asked only when the test-only rule option stackBehind is on.
+  const frontColumns = [...straightCols].sort((a, b) => a.x_min - b.x_min); // the order of xf
+  const cleanColumn = (c: FaceColumn) => c.count_agreement && !c.recessed && !c.filled && !c.doubts.length;
+  const stackBehind = (cell: Cell, readings: Reading[]) => {
+    if (cell.y !== 0 || readings.length !== 2 || meta.quality?.straight !== "accepted") return null;
+    const front = readings.find(r => r.name === "straight"), side = readings.find(r => r.name !== "straight");
+    if (!front || !side || side.col.layers - front.col.layers <= 1 || !cleanColumn(front.col)) return null;
+    const others = xf.map((col, x) => ({ col, x })).filter(o => o.x !== cell.x && !o.col.recessed);
+    if (!others.length) return null;
+    const tallest = Math.max(...others.map(o => o.col.layers));
+    // The nearest of the tallest other stacks that is read cleanly; a taller doubted one leaves the conflict standing.
+    const tall = others.filter(o => o.col.layers === tallest && cleanColumn(o.col))
+      .sort((a, b) => Math.abs(a.x - cell.x) - Math.abs(b.x - cell.x))[0];
+    if (!tall || Math.abs(side.col.layers - tallest) > STACK_BEHIND_LAYERS) return null;
+    const extent = stackBehindExtent(frontColumns[cell.x], frontColumns[tall.x], tallest - front.col.layers);
+    if (!extent.applies) return null;
+    return { front, side, behind: tallest, extent };
+  };
   // Trays seen through a gap: never a reading (usually another stack or block well behind), only a hint on the cell.
   const pastGap = new Map<string, { layers: number; scale: number; source: string }[]>();
   for (const [key, readings] of seen) {
@@ -1021,6 +1130,17 @@ function buildBlock(straightCols: SpanColumn[], leftCols: SpanColumn[], rightCol
     const high = readings.reduce((a, b) => b.col.layers > a.col.layers ? b : a).name;
     const layerFields = Object.fromEntries(Object.entries(values).map(([n, v]) => [`${n}_layers`, v]));
     if (values[high] - values[low] > 1) {
+      // OFF unless the test-only option is set: by default the conflict below stands, as on 0.7.1.
+      const behind = ruleOptions.stackBehind === true ? stackBehind(cell, readings) : null;
+      if (behind) {
+        const { front, side } = behind;
+        Object.assign(cell, { status: "observed", layers: front.col.layers, filled_layers: front.col.filled, source, verified: false,
+          readings: asRead.map(r => r.face === side.name ? { ...r, set_aside: "stack_behind" } : r), flags: ["stack_behind"] });
+        ambiguities.push({ cell: [cell.x, cell.y], kind: "stack_behind", reason: stackBehindReason(side.name, side.col.layers, behind.behind, front.col.layers),
+          ...layerFields, behind_layers: behind.behind, chosen: front.col.layers,
+          front_extent: { pitch_ratio: behind.extent.pitch_ratio, top_ratio: behind.extent.top_ratio, floor_pitches: behind.extent.floor_pitches } });
+        continue;
+      }
       const pair = [...new Set([low, high])].sort((a, b) => FACE_ORDER.indexOf(a) - FACE_ORDER.indexOf(b));
       conflicts.push({ cell: [cell.x, cell.y], reason: `${corner && "straight" in values ? "corner height" : "height"} differs between ${pair[0].toUpperCase()} and ${pair[1].toUpperCase()}`, ...layerFields });
       Object.assign(cell, { status: "conflict", layers: null, source });
@@ -1621,6 +1741,12 @@ function assembleGrid(block: ReturnType<typeof blockResult>, inputs: GridInputs)
       const flags = [...(c.flags ?? [])];
       const uncertainties: string[] = [];
       for (const r of readings) {
+        // A reading set aside by buildBlock is of the stack behind; its doubts are not this stack's. Never met unless
+        // the test-only option stackBehind is on.
+        if (r.set_aside === "stack_behind") {
+          uncertainties.push(`${String(r.view).toUpperCase()}: reads ${r.count}, the taller stack standing behind this one; not used for this stack`);
+          continue;
+        }
         const doubts = ((r.evidence as Record<string, unknown> | undefined)?.doubts ?? []) as string[];
         for (const d of doubts) uncertainties.push(`${String(r.view).toUpperCase()}: ${d}`);
         if (((r.evidence as Record<string, unknown> | undefined)?.gap_filled as number) > 0) uncertainties.push(`${String(r.view).toUpperCase()}: gap-filled layer`);
@@ -2228,7 +2354,7 @@ async function reconstructPair(request: Request, env: Bindings) {
 // Open mode (AUTH_MODE unset or "open") never reaches this code: jobs and idempotency are enforce-only, so the
 // installed 0.4.11 app keeps exactly today's answers until production is promoted. Observe mode reaches it for
 // every request that carries a credential.
-const PIPELINE_VERSION = "worker-0.7.1";
+const PIPELINE_VERSION = "worker-0.7.2";
 // How long a claimed job is left to its attempt before a retry may take it over. Cloudflare keeps waitUntil work alive
 // for at most 30 s after the client disconnects, so an attempt whose phone gave up (the app's 90 s receive timeout, or
 // a dropped link the edge noticed) is cancelled by about 120 s after the claim and writes nothing; one whose
@@ -2650,10 +2776,52 @@ async function finishJob(bucket: R2Bucket, key: string, job: JobRecord, etag: st
   return json(response);
 }
 
+const answerPrefix = (env: Bindings, scanId: string) => `${statePrefix(env)}answers/${scanId}/`;
+
+async function countScanObserved(request: Request, env: Bindings) {
+  const scan = await readScan(request);
+  await archiveScan(env, scan);
+  const body = await scanPipeline(env, scan);
+  await storeOpenAnswer(env, scan, body);
+  return json(body);
+}
+
+async function storeOpenAnswer(env: Bindings, scan: ParsedScan, body: Record<string, unknown>) {
+  if (!env.SCAN_ARCHIVE || !(env.STATE_PREFIX ?? "").trim()) return;
+  let stored = false;
+  try {
+    const now = isoAt(Date.now());
+    const photos = toHex(await digestText(scan.hashes.join("|"))).slice(0, 16);
+    const record = { v: 1, kind: "open_answer", scan_id: scan.scanId,
+      image_hashes: Object.fromEntries(VIEWS.map((view, i) => [view, scan.hashes[i]])), pipeline_version: PIPELINE_VERSION, stored_at: now, result: body };
+    // The key sorts by time; the random tail keeps two counts of the same photos in one millisecond apart.
+    const key = `${answerPrefix(env, scan.scanId)}${now.replace(/[:.]/g, "-")}-${photos}-${crypto.randomUUID().slice(0, 8)}.json`;
+    stored = !!await writeState(env.SCAN_ARCHIVE, key, record, { scan_id: scan.scanId, kind: "open_answer" }, createOnly());
+  } catch { /* the count itself succeeded */ }
+  console.log(JSON.stringify({ event: stored ? "open_answer_stored" : "open_answer_not_stored", scan_id: scan.scanId }));
+}
+
+// The newest stored answer of a scan that has no job (keys sort by time), with how many there are.
+async function openAnswer(env: Bindings, bucket: R2Bucket, scanId: string) {
+  const keys = await listKeys(bucket, answerPrefix(env, scanId));
+  if (!keys.length) return null;
+  const stored = await readState<{ result: Record<string, unknown>; stored_at: string; pipeline_version: string;
+    image_hashes: Record<string, string> }>(bucket, keys[keys.length - 1]);
+  if (!stored) return null;
+  const { result, stored_at, pipeline_version, image_hashes } = stored.value;
+  return json({ ...result, stored_answer: { source: "open_upload", stored_at, pipeline_version, image_hashes, answers: keys.length } });
+}
+
 async function scanResult(env: Bindings, caller: Caller, scanId: string) {
   if (!SCAN_ID.test(scanId)) throw new HttpError(422, "invalid_scan_id", "scan_id must be a UUID");
-  const stored = await readState<JobRecord>(stateBucket(env), jobKey(env, scanId));
-  if (!stored) throw new HttpError(404, "scan_not_found", "The server never received this scan; upload it again");
+  const bucket = stateBucket(env);
+  const stored = await readState<JobRecord>(bucket, jobKey(env, scanId));
+  if (!stored) {
+    // 0.7.2: a count without a job may have left its answer (see above); a device is answered as before.
+    const open = caller.kind === "admin" ? await openAnswer(env, bucket, scanId) : null;
+    if (open) return open;
+    throw new HttpError(404, "scan_not_found", "The server never received this scan; upload it again");
+  }
   const job = stored.value;
   if (!canAccess(caller, job)) throw new HttpError(403, "scan_forbidden", "This scan belongs to another device");
   if (job.status === "done") return replay(job);
@@ -2870,6 +3038,91 @@ async function listManualCountsPage(env: Bindings, url: URL) {
     cursor: done ? null : encodeListingCursor(source, cursor ?? null, after ?? null) });
 }
 
+// ---- 0.7.2: the scans whose first archived object was uploaded on one UTC day (GET /v1/admin/scans?day=YYYY-MM-DD,
+// administrator only). Until now a visit could be audited only by listing the bucket from a laptop. R2 lists by key, not
+// by time, so the whole scans/ prefix is read, 1000 keys a page; a scan's keys are contiguous (scans/<id>/...). Listing
+// metadata only: key names and upload times, never photo bytes. Per scan of the day: the archived views (photos by
+// view; corner and elevated included), whether a declaration or a manual count is archived, the scan job's owner (a
+// device id, or "admin") and whether an answer is stored (a done job, or an open upload's answer).
+// first_upload is the oldest upload time among the scan's objects as they are now: R2 keeps one time per key, so a
+// photo sent again under the same key moves it.
+// Hard caps: SCAN_LIST_PAGES pages and LISTING_R2_CALLS R2 calls per request (one per page, two per scan of the day).
+// `cursor` (the last scan id read in full) continues a listing that stopped at a cap; null at the end. An answer may
+// hold no scans and still have a cursor.
+const SCAN_LIST_PAGES = 100;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const ARCHIVED_VIEWS: string[] = [...VIEWS, "corner", "elevated"];
+
+type ScanGroup = { id: string; first: number; views: Set<string>; photos: number; objects: number; declaration: boolean; manual: boolean };
+
+async function listScansByDay(env: Bindings, url: URL) {
+  const bucket = stateBucket(env);
+  statePrefix(env);
+  const day = url.searchParams.get("day") ?? "";
+  const dayMs = DAY.test(day) ? Date.parse(`${day}T00:00:00Z`) : NaN;
+  if (!Number.isFinite(dayMs) || isoAt(dayMs).slice(0, 10) !== day) throw new HttpError(422, "invalid_day", "day must be a UTC date, YYYY-MM-DD");
+  const start = url.searchParams.get("cursor");
+  if (start !== null && !SCAN_ID.test(start)) throw new HttpError(422, "invalid_cursor", "cursor is not valid; start again without it");
+  const scans: Record<string, unknown>[] = [];
+  const skipped: string[] = [];
+  let calls = 0, objects = 0, done = false;
+  let lastRead = start; // the last scan whose keys were all read (and looked up, when on the day)
+  let group: ScanGroup | null = null;
+  // Closes a scan: false when the R2 call budget cannot cover its two lookups (it is read again on the next request).
+  const close = async (g: ScanGroup) => {
+    if (isoAt(g.first).slice(0, 10) === day) {
+      if (calls + 2 > LISTING_R2_CALLS) return false;
+      calls += 2;
+      const [job, answers] = await Promise.all([readState<JobRecord>(bucket, jobKey(env, g.id)),
+        bucket.list({ prefix: answerPrefix(env, g.id), limit: 1 })]);
+      const jobAnswer = job?.value.status === "done" && !!job.value.result;
+      const owner = job?.value.owner ?? null;
+      scans.push({ scan_id: g.id, first_upload: isoAt(g.first), views: ARCHIVED_VIEWS.filter(v => g.views.has(v)), photos: g.photos,
+        objects: g.objects, declaration: g.declaration, manual_count: g.manual,
+        stored_answer: jobAnswer || answers.objects.length > 0, answer_source: jobAnswer ? "job" : answers.objects.length ? "open_upload" : null,
+        device_id: owner !== null && owner !== "admin" ? owner : null,
+        job: job ? { status: job.value.status, owner, pipeline_version: job.value.pipeline_version, created_at: job.value.created_at } : null });
+    }
+    lastRead = g.id;
+    return true;
+  };
+  // `0` sorts right after `/`: the listing starts after every key of the cursor's scan.
+  let position: { startAfter?: string; cursor?: string } = start ? { startAfter: `scans/${start}0` } : {};
+  pages: for (let page = 0; page < SCAN_LIST_PAGES && calls < LISTING_R2_CALLS; page++) {
+    calls++;
+    const listed = await bucket.list({ prefix: "scans/", ...position, limit: 1000 });
+    for (const object of listed.objects) {
+      objects++;
+      const [, id, part, name] = object.key.split("/");
+      if (group && group.id !== id) {
+        if (!await close(group)) break pages;
+        group = null;
+      }
+      if (!SCAN_ID.test(id)) continue;
+      group ??= { id, first: Infinity, views: new Set(), photos: 0, objects: 0, declaration: false, manual: false };
+      group.objects++;
+      group.first = Math.min(group.first, object.uploaded.getTime());
+      if (ARCHIVED_VIEWS.includes(part) && name && name !== "evidence.json") {
+        group.views.add(part);
+        group.photos++;
+      } else if (part === "declaration.json") group.declaration = true;
+      else if (part === "manual-count") group.manual = true;
+    }
+    if (!listed.truncated) {
+      done = !group || await close(group);
+      break;
+    }
+    position = { cursor: listed.cursor };
+  }
+  // A scan with more keys than one request may read is skipped and named, so a listing always moves on.
+  if (!done && group && lastRead === start) {
+    skipped.push(group.id);
+    lastRead = group.id;
+  }
+  scans.sort((a, b) => String(a.first_upload).localeCompare(String(b.first_upload)) || String(a.scan_id).localeCompare(String(b.scan_id)));
+  return json({ day, count: scans.length, scans, objects_read: objects, skipped, complete: done, cursor: done ? null : lastRead });
+}
+
 // Every key under `prefix` (one scan's manual counts: a few objects), bounded against a runaway listing.
 async function listKeys(bucket: R2Bucket, prefix: string) {
   const keys: string[] = [];
@@ -2948,7 +3201,7 @@ async function routeEnforced(request: Request, env: Bindings, url: URL, mode: Au
   if (method === "POST" && path === "/v1/devices") return await registerDevice(request, env);
   if (method === "GET" && path === "/v1/devices/me") return json(deviceView((await authenticateDevice(request, env, true)).record));
   if (method === "POST" && path === "/v1/scans/count") {
-    if (openUpload) { observed("scans/count"); return await countScan(request, env); }
+    if (openUpload) { observed("scans/count"); return await countScanObserved(request, env); }
     return await countScanJob(request, env, await authenticate(request, env, "device_or_admin"), ctx);
   }
   const result = path.match(/^\/v1\/scans\/([^/]+)\/result$/);
@@ -2980,7 +3233,11 @@ async function routeEnforced(request: Request, env: Bindings, url: URL, mode: Au
     await authenticate(request, env, "admin");
     return await listDevices(env, url);
   }
-  const admin = path.match(/^\/v1\/admin\/devices\/([^/]+)\/(approve|revoke)$/);
+  if (method === "GET" && path === "/v1/admin/scans") {
+    await authenticate(request, env, "admin");
+    return await listScansByDay(env, url);
+  }
+  const admin =path.match(/^\/v1\/admin\/devices\/([^/]+)\/(approve|revoke)$/);
   if (method === "POST" && admin) {
     await authenticate(request, env, "admin");
     return await setDeviceStatus(env, admin[1], admin[2] === "approve" ? "active" : "revoked");
@@ -2990,7 +3247,7 @@ async function routeEnforced(request: Request, env: Bindings, url: URL, mode: Au
 
 export { base64, buildBlock, captureQuality, faceColumns, fuseCounts, fuseCells, medianBoxAspect, modelDiagnostics, readCellIds, readOptionalCellIds,
   strayGroups, boxOverlapScore, duplicateViews, assembleGrid, assumeHidden, gridInventory, cornerReading, readDeclaration, readTopViewTaps, blockResult,
-  sideCheck, spanColumns, walkLayers, worstView, mode, stackingRule, RULE_DEFAULTS,
+  sideCheck, spanColumns, walkLayers, worstView, mode, stackingRule, RULE_DEFAULTS, stackBehindExtent,
   // The four 0.7.1 reason strings, for the tests (one wording, one place).
   BESIDE_TALL_REASON, EDGE_STEP_REASON, TOPS_IN_PHOTO, WEAK_PHOTO };
 
