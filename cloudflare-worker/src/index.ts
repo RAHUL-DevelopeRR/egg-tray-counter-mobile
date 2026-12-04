@@ -179,7 +179,12 @@ type ViewHeading = { yaw_deg: number; yaw_session: string } | null;
 // How a photo was taken, as the app reports it: source "captured_still" (the guided camera) or "uploaded_photo"
 // (the gallery), and whether the phone's live checks blocked it. Self-reported: it stops honest mistakes such as a
 // gallery photo standing in for a face, not a modified app.
-type ViewCapture = { source: string | null; blocked: boolean | null; heading: ViewHeading };
+type ViewCapture = { source: string | null; blocked: boolean | null; heading: ViewHeading } & SideMarks;
+// 0.7.3: what the app sends about a side photo's turn check (LEFT and RIGHT only), each mark only when valid.
+type SideMarks = { kept?: true; refused_turns?: number[]; yaw_lost_ms?: number };
+const MAX_REFUSED_TURNS = 8;
+// The capture fields archiveScan stores with a face photo (R2 custom metadata, strings), in the order it writes them.
+const ARCHIVED_CAPTURE_KEYS = ["capture_source", "capture_blocked", "yaw_deg", "yaw_session", "side_kept", "side_refused_turns", "yaw_lost_ms"];
 const MAX_EVIDENCE_CHARS = 8000;
 const MAX_CAPTURE_CHARS = 1000;
 const MAX_ARCHIVED_EVIDENCE_CHARS = 64_000;
@@ -208,7 +213,19 @@ function readCapture(form: FormData, view: string): ViewCapture {
   const evidence = parse(`${view}_capture`, MAX_CAPTURE_CHARS) ?? parse(`${view}_constraint_evidence`, MAX_EVIDENCE_CHARS);
   if (!evidence) return { source: null, blocked: null, heading: null };
   const source = typeof evidence.source === "string" && evidence.source.length <= 40 ? evidence.source : null;
-  return { source, blocked: typeof evidence.blocked === "boolean" ? evidence.blocked : null, heading: headingFrom(evidence) };
+  return { source, blocked: typeof evidence.blocked === "boolean" ? evidence.blocked : null, heading: headingFrom(evidence),
+    ...(view === "left" || view === "right" ? sideMarksFrom(evidence) : {}) };
+}
+
+// The 0.7.3 side marks, each on its own: kept only for the literal true; the refused turns only as 1 to 8 finite numbers
+// (rounded); the lost time only as a finite number from 0 up (rounded). Anything else is absent, never an error.
+function sideMarksFrom(evidence: Record<string, unknown>): SideMarks {
+  const turns = evidence.side_refused_turns, lost = evidence.yaw_lost_ms;
+  const turnsOk = Array.isArray(turns) && turns.length >= 1 && turns.length <= MAX_REFUSED_TURNS
+    && turns.every(t => typeof t === "number" && Number.isFinite(t) && Math.abs(t) <= 360);
+  return { ...(evidence.side_kept === true ? { kept: true as const } : {}),
+    ...(turnsOk ? { refused_turns: (turns as number[]).map(t => Math.round(t) + 0) } : {}),
+    ...(typeof lost === "number" && Number.isFinite(lost) && lost >= 0 && lost <= 1e12 ? { yaw_lost_ms: Math.round(lost) } : {}) };
 }
 
 async function countScan(request: Request, env: Bindings) {
@@ -316,12 +333,15 @@ async function archiveScan(env: Bindings, { scanId: rawScanId, files, hashes, ca
     for (const [index, view] of VIEWS.entries()) {
       const file = files[view];
       // Provenance and heading travel with the photo, so a replay from the archive judges the faces as the live scan did.
-      const { source, blocked, heading } = captures[view];
+      // 0.7.3: so do the side marks (a kept photo, the refused turns, the lost sensor time), each only when sent.
+      const { source, blocked, heading, kept, refused_turns: refusedTurns, yaw_lost_ms: lostMs } = captures[view];
       await env.SCAN_ARCHIVE.put(`scans/${rawScanId}/${view}/${hashes[index]}`, file.stream(), {
         httpMetadata: { contentType: file.type },
         customMetadata: { scan_id: rawScanId, view, sha256: hashes[index], received_at: new Date().toISOString(),
           ...(source !== null ? { capture_source: source } : {}), ...(blocked !== null ? { capture_blocked: String(blocked) } : {}),
-          ...(heading ? { yaw_deg: String(heading.yaw_deg), yaw_session: heading.yaw_session } : {}) },
+          ...(heading ? { yaw_deg: String(heading.yaw_deg), yaw_session: heading.yaw_session } : {}),
+          ...(kept === true ? { side_kept: "true" } : {}), ...(refusedTurns ? { side_refused_turns: JSON.stringify(refusedTurns) } : {}),
+          ...(lostMs !== undefined ? { yaw_lost_ms: String(lostMs) } : {}) },
       });
       // The full live-check evidence (pose, frame metrics, checks) is kept beside the photo for later threshold work.
       if (evidence[view]) await env.SCAN_ARCHIVE.put(`scans/${rawScanId}/${view}/evidence.json`, evidence[view]!, {
@@ -1323,14 +1343,22 @@ const SIDE_MAX_TURN_DEG = 135;     // past this the camera faces the back face, 
 // "corner_or_declaration" would let an agreeing CORNER photo alone prove a depth again (not the default).
 const DEPTH_PROOF = "declaration" as "declaration" | "corner_or_declaration";
 type SideStatus = "turned" | "turned_repeats_front" | "faces_back" | "same_way_as_straight" | "same_way_as_other_side" | "repeats_front"
-  | "unconfirmed" | "unverified" | "depth_unproven";
+  | "unconfirmed" | "unverified" | "depth_unproven" | "kept_unsettled";
 type SideVerdict = { status: SideStatus; turn_deg?: number; direction_ok?: boolean; reason?: string; repeats_front?: boolean;
-  depth_witness?: "corner" | "declaration" | "corner_and_declaration"; corner_settles?: boolean; retake?: "corner" | "side" | "declaration" };
+  depth_witness?: "corner" | "declaration" | "corner_and_declaration"; corner_settles?: boolean; retake?: "corner" | "side" | "declaration";
+  kept?: true; sides_not_told_apart?: true; sides_apart_deg?: number; refused_turns?: number[]; yaw_lost_ms?: number };
 /** What the CORNER photo read: width and depth (null when unreadable), the side face it sees, and why it cannot be used. */
 type CornerWitness = { x: number | null; y: number | null; side: "left" | "right" | null; problem: string | null };
-// The side to retake first: wrong-way photos before the ones that only need a CORNER photo.
-const SIDE_FAULT_ORDER: SideStatus[] = ["same_way_as_straight", "faces_back", "same_way_as_other_side", "repeats_front", "unconfirmed",
-  "turned_repeats_front", "depth_unproven"];
+// The side to retake first: a kept side (0.7.3: it is answered like a photo the capture check refused, and a refused
+// photo is named before any side fault), then wrong-way photos, before the ones that only need a CORNER photo or the
+// declared size. kept_unsettled exists only with the kept mark, so without it the order is that of 0.7.2.
+const SIDE_FAULT_ORDER: SideStatus[] = ["kept_unsettled", "same_way_as_straight", "faces_back", "same_way_as_other_side", "repeats_front",
+  "unconfirmed", "turned_repeats_front", "depth_unproven"];
+/** The phone measured LEFT and RIGHT facing one way and a kept photo stopped the refusal: neither is vouched for. */
+const sidesFacedOneWay = (v: SideVerdict | undefined) => v?.sides_apart_deg !== undefined && v.sides_apart_deg < SIDES_MIN_APART_DEG;
+/** Whether a side's readings may count as a second, independent photo of a stack: never a kept side. */
+const sideVouched = (v: SideVerdict | undefined) => v !== undefined && v.kept !== true && !sidesFacedOneWay(v);
+const SIDES_NOT_TOLD_APART = "LEFT and RIGHT: a side photo was kept by the operator, so the phone did not tell the two sides apart";
 const wrap180 = (deg: number) => ((deg + 180) % 360 + 360) % 360 - 180;
 
 /** A turned side that could be the front again (or the front plus stacks behind it): the same heights (within one
@@ -1354,8 +1382,10 @@ function mirrorsFront(side: number[], front: number[]) {
 
 // declared: the operator's block size (x wide, y deep) when a declaration was sent; it proves the depth of a turned side
 // only when it names this front's width and this side's depth.
+// marks (0.7.3): per side, what the app sent about the phone's turn refusals; with no kept photo the verdicts are those of
+// 0.7.2, plus the app's record (refused turns, lost sensor time) when it sent one.
 function sideCheck(columns: Record<string, SpanColumn[]>, headings: Record<string, ViewHeading> = {}, corner: CornerWitness | null = null,
-  declared: { x: number; y: number } | null = null) {
+  declared: { x: number; y: number } | null = null, marks: Record<string, SideMarks | undefined> = {}) {
   const layers = (cols: SpanColumn[]) => [...cols].sort((a, b) => a.x_min - b.x_min).map(c => c.walk_count ?? c.span_count);
   const close = (a: number[], b: number[]) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) <= 1);
   const front = layers(columns.straight ?? []);
@@ -1432,10 +1462,43 @@ function sideCheck(columns: Record<string, SpanColumn[]>, headings: Record<strin
   // held back only for repeating the front still faced the way its heading says, so it is compared too.
   const left = headings.left ?? null, right = headings.right ?? null;
   const headingOk = (v: SideVerdict) => !v.reason || v.status === "turned_repeats_front" || v.status === "depth_unproven";
-  if (left && right && left.yaw_session === right.yaw_session && headingOk(verdicts.left) && headingOk(verdicts.right)) {
-    const apart = Math.round(Math.abs(wrap180(left.yaw_deg - right.yaw_deg)));
-    if (apart < SIDES_MIN_APART_DEG) verdicts.right = { status: "same_way_as_other_side", turn_deg: verdicts.right.turn_deg,
+  // Asked of the verdicts above, which take no notice of a kept mark: what the phone's measurements alone say.
+  const apart = left && right && left.yaw_session === right.yaw_session && headingOk(verdicts.left) && headingOk(verdicts.right)
+    ? Math.round(Math.abs(wrap180(left.yaw_deg - right.yaw_deg))) : null;
+  const keptSides = ["left", "right"].filter(side => marks[side]?.kept === true);
+  if (!keptSides.length) {
+    if (apart !== null && apart < SIDES_MIN_APART_DEG) verdicts.right = { status: "same_way_as_other_side", turn_deg: verdicts.right.turn_deg,
       reason: `RIGHT: taken facing the same way as LEFT (${apart} degrees apart), so both show one side; photograph the right side face` };
+  }
+  else {
+    // 0.7.3: a kept side is never a wrong-way photo, whatever the phone measured, with or without a heading, and it never
+    // lets a total out, whatever it shows: one stack (on a one-stack front it cannot be told from the front photographed
+    // again), several or none. It is withheld as a photo the capture check refused is: retake "side", no CORNER photo,
+    // declared size or other side asked for it (none of them says which face this photo shows). The words name what the
+    // phone measured and the one thing that helps: a side photo the phone's turn check accepts.
+    const oneWay = apart !== null && apart < SIDES_MIN_APART_DEG;
+    const keptSide = (side: string): SideVerdict => {
+      const name = side.toUpperCase();
+      const heading = headings[side] ?? null;
+      const turn = straight && heading && heading.yaw_session === straight.yaw_session ? Math.round(wrap180(heading.yaw_deg - straight.yaw_deg)) : null;
+      const base = { kept: true as const, ...(turn !== null ? { turn_deg: turn, direction_ok: side === "left" ? turn < 0 : turn > 0 } : {}),
+        ...(repeats[side] ? { repeats_front: true } : {}) };
+      const why = turn === null ? "the phone has no measured turn from STRAIGHT for this photo"
+        : Math.abs(turn) < SIDE_MIN_TURN_DEG ? `the phone measured a turn of ${Math.abs(turn)} degrees from STRAIGHT`
+        : Math.abs(turn) > SIDE_MAX_TURN_DEG ? `the phone measured a turn of ${Math.abs(turn)} degrees from STRAIGHT, which would face the back of the block`
+        : oneWay ? `the phone measured LEFT and RIGHT facing the same way (${apart} degrees apart)`
+        : `the phone's turn check refused it (measured turn ${Math.abs(turn)} degrees from STRAIGHT)`;
+      return { status: "kept_unsettled", ...base, retake: "side",
+        reason: `${name}: kept by the operator, but ${why}, so this photo cannot be placed as the ${side} side face and is not used for the count; take the ${name} photo again until the phone accepts it, keeping the app open on screen from the first photo to the last` };
+    };
+    for (const side of keptSides) verdicts[side] = keptSide(side);
+    for (const side of ["left", "right"]) verdicts[side] = { ...verdicts[side], sides_not_told_apart: true, ...(oneWay ? { sides_apart_deg: apart } : {}) };
+  }
+  // The app's own record travels with the verdict, kept or not.
+  for (const side of ["left", "right"]) {
+    const sent = marks[side];
+    if (sent?.refused_turns) verdicts[side].refused_turns = [...sent.refused_turns];
+    if (sent?.yaw_lost_ms !== undefined) verdicts[side].yaw_lost_ms = sent.yaw_lost_ms;
   }
   return verdicts;
 }
@@ -1500,12 +1563,23 @@ async function readManualCountBody(request: Request) {
 // It lists each view and the manual counts separately (up to 100 keys each), because the open manual-count route adds
 // an object under manual-count/ on every call, which sorts between left/ and right/ and would push those photos out of
 // one shared listing; `truncated_prefixes` names every prefix that had more (`truncated`: any did).
+// 0.7.3: R2 may answer a listing with fewer keys than asked (more so when metadata is included), so each view prefix is
+// read page by page, following the cursor, until it is complete, 100 keys are listed or ARCHIVE_VIEW_PAGES pages were
+// read; a view still not complete then is named in `truncated_prefixes` as before. The manual counts stay one page.
+const ARCHIVE_VIEW_KEYS = 100;
+const ARCHIVE_VIEW_PAGES = 8;
 async function listArchive(env: Bindings, scanId: string, withJob = false) {
   if (!env.SCAN_ARCHIVE) throw new HttpError(503, "archive_unavailable", "Scan archive is not configured");
   if (!SCAN_ID.test(scanId)) {
     throw new HttpError(422, "invalid_scan_id", "scan_id must be a UUID");
   }
-  const entry = (o: R2Object) => ({ key: o.key, size: o.size, uploaded: o.uploaded });
+  // 0.7.3 (admin listing only): a photo's entry also carries what the phone reported at capture, as archiveScan stored
+  // it (strings), so scripts/replay_field_scans.py can send a kept scan again with its marks. Absent when none was stored.
+  const entry = (o: R2Object) => {
+    const stored = Object.fromEntries(ARCHIVED_CAPTURE_KEYS.filter(name => typeof o.customMetadata?.[name] === "string")
+      .map(name => [name, o.customMetadata![name]]));
+    return { key: o.key, size: o.size, uploaded: o.uploaded, ...(Object.keys(stored).length ? { capture: stored } : {}) };
+  };
   if (!withJob) {
     const listed = await env.SCAN_ARCHIVE.list({ prefix: `scans/${scanId}/`, limit: 100 });
     return json({ scan_id: scanId, keys: listed.objects.map(entry) });
@@ -1513,7 +1587,24 @@ async function listArchive(env: Bindings, scanId: string, withJob = false) {
   const bucket = env.SCAN_ARCHIVE;
   const key = jobKey(env, scanId);
   const prefixes = [...VIEWS, "manual-count"].map((name) => `scans/${scanId}/${name}/`).sort();   // R2 key order
-  const listed = await Promise.all(prefixes.map((prefix) => bucket.list({ prefix, limit: 100 })));
+  const listed = await Promise.all(prefixes.map(async (prefix) => {
+    if (prefix.endsWith("/manual-count/")) {
+      const page = await bucket.list({ prefix, limit: ARCHIVE_VIEW_KEYS });
+      return { objects: page.objects, truncated: page.truncated };
+    }
+    const objects: R2Object[] = [];
+    let cursor: string | undefined;
+    let truncated = false;
+    for (let pages = 0; pages < ARCHIVE_VIEW_PAGES && objects.length < ARCHIVE_VIEW_KEYS; pages++) {
+      const page = await bucket.list({ prefix, limit: ARCHIVE_VIEW_KEYS - objects.length, include: ["customMetadata"],
+        ...(cursor !== undefined ? { cursor } : {}) });
+      objects.push(...page.objects);
+      truncated = page.truncated;
+      cursor = page.truncated ? page.cursor : undefined;
+      if (cursor === undefined) break;
+    }
+    return { objects, truncated };
+  }));
   const keys = listed.flatMap((page) => page.objects.map(entry));
   const truncatedPrefixes = prefixes.filter((_, i) => listed[i].truncated);
   const stored = await readState<JobRecord>(bucket, key);
@@ -2133,7 +2224,7 @@ function modelDiagnostics(scanId: string, results: Record<string, ViewInference>
       : extras.cornerCapture?.blocked !== false ? "the phone's live checks blocked the CORNER photo"
       : corner?.x === null || corner?.y === null ? `the CORNER photo could not be read (${corner?.note ?? "no stacks"})` : null };
   const declaration = extras.declaration ?? null;
-  const sides = sideCheck(columns, headings, witness, declaration ? { x: declaration.x, y: declaration.y } : null);
+  const sides = sideCheck(columns, headings, witness, declaration ? { x: declaration.x, y: declaration.y } : null, { left: captures.left, right: captures.right });
   // Wrong-way photos are retaken before a side that only needs a CORNER photo or the declared size.
   const faulty = (["left", "right"] as const).filter(side => sides[side].reason)
     .sort((a, b) => SIDE_FAULT_ORDER.indexOf(sides[a].status) - SIDE_FAULT_ORDER.indexOf(sides[b].status));
@@ -2144,19 +2235,23 @@ function modelDiagnostics(scanId: string, results: Record<string, ViewInference>
   // confirmed as a side face by the heading (and does not repeat the front: a CORNER photo settles its depth, not that
   // it is another photo of other stacks), and the photo is not a copy of a view already counted. A gallery photo
   // skips every live check, and three copies of one photo gave `exact` before this rule (plan Phase J).
+  // 0.7.3: never a side the operator kept after the phone's turn check refused it (its statuses are not "turned", and
+  // sideVouched says so again), nor the other side when the phone measured both facing one way.
   const duplicates = duplicateViews(results);
   const trusted = Object.fromEntries(VIEWS.map(view => [view, captures[view]?.source === "captured_still" && captures[view]?.blocked === false
-    && (view === "straight" || (sides[view].status === "turned" && !sides[view].repeats_front)) && !duplicates[view]]));
+    && (view === "straight" || (sides[view].status === "turned" && !sides[view].repeats_front && sideVouched(sides[view]))) && !duplicates[view]]));
   const captureIds = Object.fromEntries(VIEWS.map(view => [view, extras.captureIds?.[view] ?? view]));
   for (const [view, original] of Object.entries(duplicates)) captureIds[view] = captureIds[original];
   // 0.7.0: which photos may set the full height H. As trusted, except that a side repeating the front counts once a
   // CORNER photo and the declared size settle it (Plan 5 Decision 3 (a)); "strict_sides" (a') uses trusted itself. A
   // side the heading confirms but whose depth is not yet declared (depth_unproven) counts too: the block is withheld for
   // its depth anyway, and its provisional "if the block is this deep" figures need H.
+  // 0.7.3: a kept side never sets H, in any state and under every rule basis (stackingRule asks `eligible` of every
+  // reading whatever the basis), nor does the other side when the phone measured both facing one way.
   const ruleOptions: RuleOptions = { ...RULE_DEFAULTS, ...(extras.rule ?? {}) };
   const eligible = ruleOptions.basis === "strict_sides" ? trusted
     : Object.fromEntries(VIEWS.map(view => [view, captures[view]?.source === "captured_still" && captures[view]?.blocked === false
-      && (view === "straight" || sides[view].status === "turned" || sides[view].status === "depth_unproven") && !duplicates[view]]));
+      && (view === "straight" || ((sides[view].status === "turned" || sides[view].status === "depth_unproven") && sideVouched(sides[view]))) && !duplicates[view]]));
   const assembled = buildBlock(columns.straight, columns.left, columns.right,
     Object.fromEntries(VIEWS.map(view => [view, strays[view].length])), trusted, duplicates,
     { captureIds, quality: Object.fromEntries(VIEWS.map(view => [view, capture[view].accepted ? "accepted" : "refused"])), eligible,
@@ -2175,10 +2270,15 @@ function modelDiagnostics(scanId: string, results: Record<string, ViewInference>
   const withheld = { status: "needs_view", total_trays: null, faces_consistent: false, fully_observed: false };
   // A side that is not a side face also makes the depth, the hidden stacks and the grid false: none of it is
   // returned, or the app would still draw (and an operator could add up) the block the total was withheld for.
+  // 0.7.3: with a kept side (always held back), the stacking rule's "no full height ... retake this side closer" is left
+  // out of the list: a kept photo never sets the full height, however close it is taken, and the kept side's own sentence
+  // says what helps. (Every kept side is a faulty side, so namedFace, which reads that sentence, is never used then.)
+  const keptHeldBack = faulty.some(side => sides[side].status === "kept_unsettled");
+  const blockConflicts = keptHeldBack ? assembled.conflicts.filter(c => c.check !== "no_rule_height") : assembled.conflicts;
   const block = wrongSide
     ? { ...assembled, ...withheld, depth: null, cells: [], observed_trays: null, computed_trays: null, filled_trays: null,
         rescan_cells: [], single_reading_cells: [], visible_verified_trays: null, visible_single_reading_trays: null,
-        conflicts: [...sideConflicts, ...assembled.conflicts] }
+        conflicts: [...sideConflicts, ...blockConflicts] }
     : rejectedView ? { ...assembled, ...withheld } : assembled;
   // What the depth rests on: one stack deep, or the declared size (with the CORNER photo for a side that repeats the front).
   const witnesses = (["left", "right"] as const).map(side => sides[side].depth_witness);
@@ -2192,13 +2292,17 @@ function modelDiagnostics(scanId: string, results: Record<string, ViewInference>
   // Provisional figures for a block withheld only for its depth (sides depth_unproven or repeating the front, no refused
   // photo): the front row counted and, when the depth is the only doubt, what the block would hold if it is as deep as
   // the sides read. Never a total: they stay out of total_trays, and a side that may be the front again gets no what-if.
+  // 0.7.3: a kept side ("kept_unsettled", whatever it shows) is NOT a proof side: no CORNER photo and no declared size
+  // lifts it, so the block is withheld as for a refused photo ("needs_view", the kept side named first in rescan), with
+  // no provisional figures, and neither a CORNER photo nor the declaration is suggested for it. A scan with any kept side
+  // gets no what-if figures either.
   const proofSides = faulty.filter(side => sides[side].status === "depth_unproven" || sides[side].status === "turned_repeats_front");
   let provisional: Record<string, unknown> | null = null;
   if (faulty.length && proofSides.length === faulty.length && !rejectedView) {
     const kind = proofSides.some(side => sides[side].status === "turned_repeats_front") ? "side_repeats_front" : "depth_unproven";
     const front = faceColumns(columns.straight, "straight");
     let ifDepth: Record<string, unknown> | null = null;
-    if (kind === "depth_unproven" && !assembled.conflicts.length) {
+    if (kind === "depth_unproven" && !assembled.conflicts.length && !sides.left.kept && !sides.right.kept) {
       const what = assembleGrid(assembled, { declaration: null, topView: extras.topView ?? null, corner: null });
       const whatInventory = gridInventory(what.grid, null, what.total, { status: what.status });
       if (what.status === "estimated") ifDepth = { y: assembled.depth, counted_trays: whatInventory.counted_trays,
@@ -2260,6 +2364,8 @@ function modelDiagnostics(scanId: string, results: Record<string, ViewInference>
       // without a grid); null when any tray is assumed, since assumed trays are not counted.
       total_eggs: finalTotal === null || inventory.assumed_stacks ? null : finalTotal * Number(env.EGGS_PER_TRAY),
       eggs_basis: "capacity_if_every_tray_full", capture, side_check: sides,
+      // 0.7.3, only when a side photo was kept: LEFT and RIGHT were not compared, in plain words.
+      ...(sides.left.sides_not_told_apart || sides.right.sides_not_told_apart ? { side_check_note: SIDES_NOT_TOLD_APART } : {}),
       grid: assembledGrid.grid, inventory, confirmed_basis: [], depth_basis: assembledGrid.depth_basis,
       declaration: declaration ? { ...declaration, agrees_with_faces: assembledGrid.declaration_agrees } : null,
       corner: corner ? { ...corner, agrees: assembledGrid.corner_agrees } : null, top_view: assembledGrid.top_view,
@@ -2354,7 +2460,7 @@ async function reconstructPair(request: Request, env: Bindings) {
 // Open mode (AUTH_MODE unset or "open") never reaches this code: jobs and idempotency are enforce-only, so the
 // installed 0.4.11 app keeps exactly today's answers until production is promoted. Observe mode reaches it for
 // every request that carries a credential.
-const PIPELINE_VERSION = "worker-0.7.2";
+const PIPELINE_VERSION = "worker-0.7.3";
 // How long a claimed job is left to its attempt before a retry may take it over. Cloudflare keeps waitUntil work alive
 // for at most 30 s after the client disconnects, so an attempt whose phone gave up (the app's 90 s receive timeout, or
 // a dropped link the edge noticed) is cancelled by about 120 s after the claim and writes nothing; one whose
@@ -2640,8 +2746,12 @@ function stillProcessing(job: JobRecord) {
 async function requestIdentity(scan: ParsedScan, version = FINGERPRINT_VERSION) {
   const cellIds = Object.fromEntries(Object.entries(scan.cellIds).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
   const fields: unknown[] = [version, ...scan.hashes, scan.scanContract, Object.entries(cellIds)];
+  // 0.7.3: a kept side photo is judged by another rule, so it is another request: its entry gains a fifth item. Without
+  // the mark the entry, and so the fingerprint, is what 0.7.2 computed (the version stays 3: stored jobs still match).
+  // The refused turns and the lost sensor time are a record only and change no verdict: they are not part of it.
   if (version >= 3) fields.push(VIEWS.map(view => {
-    const { source, blocked, heading } = scan.captures[view];
+    const { source, blocked, heading, kept } = scan.captures[view];
+    if (kept === true) return [source, blocked, heading?.yaw_deg ?? null, heading?.yaw_session ?? null, "side_kept"];
     return source === null && blocked === null && !heading ? null : [source, blocked, heading?.yaw_deg ?? null, heading?.yaw_session ?? null];
   }));
   const extras = scan.extras;
