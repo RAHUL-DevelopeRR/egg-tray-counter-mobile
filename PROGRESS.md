@@ -1,5 +1,216 @@
 # Progress
 
+## 2026-12-04 - Worker 0.7.1 to 0.7.3 committed from the staging bundles; 3 Dec guard ported onto 0.7.3 (Claude Code, `rollout/0.4.12-staging`)
+
+**Three commits, pushed. Guard port uncommitted. Not deployed, not installed. 0 paid calls.**
+
+- **Approval (4 Dec 2026, user):** "Yes, do both", to "Commit the recovered 0.7.1–0.7.3 source to rollout/0.4.12-staging,
+  then test today's guard on top?".
+- **Pushed (4 Dec 2026, user: "Yes, push"):** `origin/rollout/0.4.12-staging` `f2fec12..63331ce`; verified with
+  `git ls-remote origin` (`63331ce6`). First push from this laptop: the user signed in to GitHub through Git Credential
+  Manager's browser window. Then, on the user's "Yes, commit and push", one more commit with the status files only
+  (this entry, `context.md`, `CLAUDE.md`). The guard port (code, tests, fixtures, contract addendum) stays uncommitted.
+- **Commits** (author as on `f2fec12`, set per commit, no git config written), each the recovered source plus the
+  smallest test edits its behaviour needs, each with a reason comment:
+  - `7dd24a2` Worker 0.7.1 (staging `81f2f007`): `grid.test.mjs` pins `worker-0.7.1`; `replay_benchmark.test.mjs` ignores
+    the four new column measures and pins the three MUTAA capture verdicts 0.7.1 changes: **M16-FAR straight was
+    accepted and is now refused** ("tall boxes on the tops of the stacks"); L-115 left and M16-NEAR left (already
+    refused) gain the weak-photo reason. Metrics unchanged. All 8 MUTAA blocks stay needs_view with no total.
+  - `c3bae2e` Worker 0.7.2 (`90378ddb`): `observe.test.mjs`: an open count leaves exactly its answer objects under
+    `answers/<scan>/` (kind `open_answer`) and still no job; the admin result route returns the stored answer
+    (`stored_answer.source` `open_upload`), a device still gets `scan_not_found`.
+  - `63331ce` Worker 0.7.3 (`43f1b17a`, live on staging): version pin only.
+  - Each commit [M]: source hash = the recovered file; `npm test` 270 / 238 pass / 0 fail / 32 todo; dist SHA-256 =
+    the deployed bundle (`49C37401`, `C40A08D1`, `1A1DDD43`). Six FR13 todos pass from 0.7.1 on and stay todo.
+  - The 3 Dec work was set aside with `git stash` (`stash@{0}`, kept) and the copies in
+    `D:\dev\recovered-staging-20261203\dec3-guard\`.
+- **Guard port (working tree, on `63331ce`):** `git stash apply`; four conflict spots in `index.ts`, all adjacent
+  additions, both sides kept (0.7.1 column measures and `confidence` on `Box`; 0.7.2 `set_aside` and `stackBehind`).
+  The port's diff against 0.7.3 equals the 3 Dec diff against 0.7.0 line for line, except one comment and the kept
+  `stackBehind?` option. Order kept as on 0.7.3: the 0.7.1 retake reasons (edge step, layer counts) run first, then the
+  stepped-column check, then 0.7.2's stack-behind rule (off). So on 0.7.3 the guard only adds refusals and changes no
+  wording staging already shows.
+  - Two 3 Dec tests assumed the guard was the first check. On 0.7.3 the edge step answers first for FR13 front 0.87 and
+    0.90, FR13-corner 0.87 to 0.93 (cell `rescan`, block still withheld). Moved the guard's detail and backstop tests to
+    FR13-corner 0.95 and FR13 0.93 (which reach it), and added a test that the 0.90 cases stay withheld, unverified,
+    out of H's basis and without provisional figures. Reason comments beside each.
+- **Independent review (read-only workflow, 3 lenses, each finding re-checked by a refuter).** Confirmed:
+  - *Fixed in the port:* a front corner whose STRAIGHT photo shows a strong step while its side photo has any retake
+    reason became `rescan` before the guard looked, so the provisional `front_row_counted` still carried the mixed
+    reading: 99 for a front row of 91 [S] (deployed 0.7.3 gives 99 too; no total released). The stepped test now runs
+    before the retake branch, and a `rescan` cell with a stepped reading gets `stepped_columns` (status and wording as on
+    0.7.3), which nulls the front-row figure. New test in `rule.test.mjs`; it also pins a case where 0.7.3 releases 299
+    for 283 with the size declared (scale 0.90) and the port withholds it.
+  - *Fixed:* two test comments still credited the guard for refusals that older checks make on 0.7.3, and the noise-todo
+    comment gave the 0.7.0 numbers (FR13 0.85 and FR13-corner 0.90 now pass in those 20 seeds; left as todo).
+  - *Open, for the user:* the app fixtures and `worker_070_compat_test.dart` pin the 0.7.0 + guard answers, not what
+    0.7.3 + guard returns; rerunning the generator on this dist makes the FR13 fixture show the edge-step answer.
+  - *Recorded, not changed (in the recovered commits; messages stay as written):* (a) 0.7.1's new doubts also reach the
+    stacking rule through `verified`, so 0.7.1 can withhold a taller or low back-corner stack that 0.7.0 released (refusal
+    direction only; the source comment says the rule "decides exactly as on 0.7.0"); (b) 0.7.2's `GET /v1/admin/scans`
+    lists the shared bucket's bare `scans/` prefix, so production uploads appear in staging's day list (as scans without
+    a job), and it reads job records and returns device ids; (c) the recovered refusal paths (kept side, stackBehind not
+    settable by requests, the fingerprint fifth item, the 0.7.1 retake reasons) have no tests of their own, and the
+    source cites `test/stack_behind.test.mjs`, which was never pushed.
+  - Not confirmed: two further findings were refuted by their checkers.
+- **Verified (measured, local, offline, 0 detector calls):**
+  - Worker `npm test` on the port after the fix: 363 tests, 336 pass, 0 fail, 27 todo (dist `D65FB432`). Before the fix:
+    362 / 335 / 0 / 27 (dist `976F0B4F`).
+  - App: `flutter test` 262/263, the one failure the known intermittent `pending_scan_test.dart` test, which then passed
+    alone 3/3; `worker_070_compat_test.dart` 6/6; `dart analyze lib test` clean. App code unchanged.
+  - Four-build compare [S/R] (`D:\dev\recovered-staging-20261203\compare4\compare4.mjs`, `out/compare4.txt`; same cases,
+    noise and seeds as 3 Dec; the A, B, C figures reproduce 3 Dec exactly; run on `976F0B4F` and again on `D65FB432`
+    with identical figures). A 0.7.0, B 0.7.3 deployed, C 0.7.0 + guard,
+    D 0.7.3 + guard:
+    | Set | A wrong | B wrong | C wrong | D wrong | D released |
+    |---|---|---|---|---|---|
+    | 106 rule cases, noise-free [S] | 50 | 32 | 9 | 9 | 21 |
+    | 6,360 noisy runs [S] | 2,455 | 1,651 | 1,095 | 1,048 | 1,553 |
+    | Field shape 840 noisy runs [S] | 522 | 229 | 173 | 167 | 167 |
+    | Field shape 21 noise-free [S] | 12 | 6 | 0 | 0 | 0 |
+    | 22 saved three-view scans [R] | 0 | 0 | 0 | 0 | 4 |
+    | 38 library cases [S] | 5 | 5 | 5 | 5 | 15 |
+    D never releases a run that B or C withholds and never changes a total they release (0 of each, every set); D
+    withholds exactly the union of B's and C's withholds. Coverage cost vs B (deployed): 16 right noisy runs (FR01 2,
+    FR08 2, FR13-few 12), the same 16 as C. These are mostly FR13 cases built to fail: not an accuracy rate.
+  - Fixture dry run (scratch only): regenerating the app fixtures from D would change the version string and the four
+    0.7.1 column keys; the FR13 fixture at 0.90 would carry the 0.7.1 edge-step answer, at 0.95 the guard's. Fixtures
+    and generator left as built on 3 Dec (from 0.7.0 + guard); the user decides.
+  - Seen, not changed (deployed 0.7.3 behaviour, not the port): an edge-step `rescan` cell keeps its mixed reading in the
+    grid (`z_layers` 20 at FR13-corner 0.90) and in `inventory.physical_layers_observed`, while the block total is
+    withheld.
+  - Not run: `test_label_perturbation.py` (no Python); the 20 Nov field replay.
+- **Artifact versions:** HEAD `63331ce` = worker-0.7.3 (staging `43f1b17a`, read 3 Dec, not re-read); working tree
+  worker-0.7.3 + Phase 1b, dist `D65FB432`; production `4c1480e6`; app 0.7.0+31; the Redmi's app version not re-checked.
+- **Known wrong or unprotected, still (D):** FR13 under box noise at 0.90 and shallower (field shape: 167 wrong of 840
+  noisy runs); FR13-few; FR13-p16-deep 0.70; FR18, FR14/S29, FR04, S03/S04/R04, S07. Zero physical counts.
+- **Waiting on the user:** approval after the fact of the 0.7.1 guards and
+  thresholds and the `answers/` R2 prefix, and whether staging's admin day list may read production's `scans/`; the
+  guard's thresholds and retake wording; whether to commit the port, and
+  whether to regenerate the app fixtures from 0.7.3; where the release keystore and admin token are.
+- **Next steps, in order:** (1) commit the guard port once its thresholds and wording are confirmed; (2) the 20 Nov
+  field scans read-only from R2 and an offline replay (check only); (3) the ±1 and angle findings (app 0.7.3 to
+  rewrite); (4) farm day A planning.
+
+## 2026-12-03 - New laptop; Plan 5 Phase 1b stepped-column guard rebuilt offline (Claude Code, `rollout/0.4.12-staging`)
+
+**Not committed, not pushed, not deployed, not installed. 10 paid detector calls (see below).**
+
+- **Why this entry exists:** the laptop used through November died with unpushed work after 7 Nov: the 20 Nov field
+  scans' analysis, a stack-behind guardrail and an app 0.7.3 angle fix (from the user's screenshots of that session).
+  None of it is in git. This checkout is `f2fec126` (7 Nov) on a new laptop. The user chose to rebuild rather than wait.
+  If that laptop's work is ever recovered, compare it with this entry before merging.
+- **Toolchain on this laptop (D:\dev):** MinGit + git-lfs 3.8.1, Node 22 LTS, Temurin JDK 17, Android cmdline-tools and
+  platform-tools, Flutter 3.47.9. No release keystore and no staging admin token here (both stayed on the old laptop),
+  so no release APK can be built that upgrades the Redmi in place. Python is not installed.
+- **Baseline re-measured before any change:** Worker `npm test` 270 / 238 pass / 0 fail / 32 todo; `flutter test` 261/262
+  with the known intermittent `pending_scan_test.dart` failure, now traced to Windows refusing to delete a photo that is
+  still open (`PathAccessException`, errno 32, at `pending_scan_test.dart:558`); that file passed alone 3/3; analyzer
+  clean.
+- **Approval (3 Dec 2026, user):** "Yes, build it now", to a question that named "one setting (mixedColumn =
+  "withhold") and four thresholds, all set from simulated data, not your farm photos" and warned that many real deep
+  blocks would get "retake" instead of a number; build into the repo, uncommitted, offline only. The threshold values
+  (`STEP_SCALE` 0.98, `STEP_MIN_PART` 3, `STEP_MIN_Z` 5, `STEP_PAIR_Z` 3) were not in the question and await the user's
+  confirmation. Also approved: fetching the 20 Nov field-scan detections read-only from R2 (user to sign in). Plan 5
+  Decision 18 answered "Not sure" (check on farm day A).
+- **Cloudflare sign-in (3 Dec 2026):** the user signed in with `wrangler login` on this laptop. The OAuth consent covered
+  wrangler's default scopes, which include write access (workers, KV, D1, secrets and more), not only reads; only
+  read commands were run (`whoami`, `r2 bucket list`, `deployments list`, `versions list/view`).
+- **Found: staging was redeployed after 7 Nov from the other laptop.** `egg-tray-counter-api-staging` versions
+  `81f2f007` (15 Nov), `90378ddb` (20 Nov) and `43f1b17a` (22 Nov, live at 100%, `AUTH_MODE` observe, `STATE_PREFIX`
+  `state/staging/`, `MODEL_ID` projec-mutta/2). None of these is recorded in git. Their code is the only surviving copy
+  of the lost Worker work. Production is still `4c1480e6` (23 Sep).
+- **What changed** (working tree): `cloudflare-worker/src/index.ts`: `columnStep` (change point in log box width and
+  height; a step, not a taper; z-test on the width jump), doubt `stepped_column`, step detail kept beside each column in
+  a WeakMap (no `stack_columns` key added) with a fail-closed backstop from the doubt string, a `buildBlock` branch that
+  withholds any stepped cell (conflict, face named, never counted, verified or H), `stepped_columns` hints on such
+  cells, `RULE_DEFAULTS.mixedColumn: "withhold"`, and no `front_row_counted` when a cell is stepped. Tests:
+  `rule_cases.mjs` (field-shaped sweeps p12, p16, field corner, few, corner-outside; deep sweeps 0.55 to 0.78;
+  `noisyViews`), `rule.test.mjs` (FR13, FR13-side, FR13-corner enforced again; FR13-corner detail test; backstop test;
+  noise tests; coverage test), `block.test.mjs` (spanColumns step and no-step shapes). `docs/GRID_CONTRACT_0.7.0.md` §6
+  addendum. `scripts/write_worker_070_fixtures.mjs` writes `fr13_stepped_withheld.json` (the three older fixtures gain
+  only `rule.options.mixedColumn`); `mobile/test/worker_070_compat_test.dart` checks it. `CLAUDE.md` added at the root
+  (drafted this session). The frozen library and `replay_benchmark.test.mjs` are untouched. The design, its prototype
+  and every probe are outside the repo in `D:\dev\guardrail-proto-20261203`.
+- **Verified (measured, local, offline, 0 detector calls):**
+  - Worker `npm test`: 361 tests, 334 pass, 0 fail, 27 todo. Todos: S03, S04, S07, S29, FR04, FR14, FR18, FR13-outside
+    (Decision 18; it now passes, withheld), FR13-few at 0.90/0.93/0.95/0.97, FR13-p16-deep at 0.70 (288 for 287, the
+    same as before), and 14 noise todos (FR13 at 0.85 to 0.97, FR13-side and FR13-corner at 0.90 to 0.97).
+  - [S] Noise-free FR13, FR13-side, FR13-corner at 0.80 to 0.97: all withheld (before: 15 of 24 released 291 for 279).
+  - [S][R] Old (dist `47a9278f`) vs new (dist `345d0609`): 72 face rows, 22 trios, 38 library cases: 0 changed. Labelled
+    clusters unchanged (accepted 10, wrong `img-30 78/80`, coverage 0.455). 99-block still estimated 99.
+  - [S] 6,360 noisy runs (106 rule cases × 20 seeds × sd 0.02/0.04/0.06): 0 totals newly released, 0 released totals
+    changed. The guard only adds withholds.
+  - [S] Box noise sd 0.04: steps of 0.87 or deeper are caught in about 58 to 60 of 60 runs; 0.90 in 42; 0.93 in 14; 0.95
+    in 3; 0.97 in 1. Coverage cost: at most 1 of 20 noisy runs of FR01, FR06, FR21 withheld by the guard (test).
+  - [R] Real columns carrying `stepped_column`: 6 of 252 on registry faces, 7 of 215 in trios, all on faces already
+    withheld (img-04, img-36, img-17, L-109, L-115, W05, ef823816 L/R); 0 of 82 accepted-face columns.
+  - App: `flutter test` 263/263 (one new test); `dart analyze lib test` clean.
+  - [S] The 20 Nov field shape (a partial of 12 with only 3 to 5 boxes of the stack behind above it): noise-free,
+    withheld at every scale 0.55 to 0.95 (before: 285 to 289 released for 283 at 0.55 and 0.85 to 0.95). At sd 0.04
+    (40 seeds): 0 wrong at 0.80 and deeper; 1 to 7 of 40 wrong at 0.85; 19 to 26 at 0.90; 31 to 33 at 0.95 (before: 30
+    to 35 wrong at 0.85 to 0.95). So a real field step of 0.90 or shallower is likely still missed.
+  - [S] In the 6,360 noisy runs the new build released 1,600 totals, 1,095 wrong (old: 2,976 released, 2,455 wrong).
+    These runs are mostly the FR13 family, built to fail, so they are not an accuracy rate; the wrong ones left are the
+    noise residuals and FR13-few, FR13-p16-deep, FR17, FR18, FR04, FR14.
+  - Live path checked: the Worker passes the same column objects from `spanColumns` (index.ts:347) through `rimVerify`
+    (mutates in place) to `modelDiagnostics`, so the step detail survives; the CORNER photo gives only the block size,
+    never a height, so it needs no guard.
+  - Not run: `scripts/tests/test_label_perturbation.py` (no Python on this laptop); the four `scripts/replay_*.mjs`
+    reports into a dated folder; the 20 Nov field scan replay (needs the R2 read).
+- **Paid calls this session: 10** Roboflow `models_infer` calls through the Roboflow connector during an early audit,
+  made before the repo's paid-call rule was read, without the user's OK. They were stopped at 10; nothing reached the
+  Worker.
+- **Artifact versions:** Worker source worker-0.7.0 + Phase 1b (uncommitted; dist `c67001b9`; the replays ran on
+  `345d0609`, which differs only in one source comment); staging `43f1b17a`
+  (22 Nov, code not in git), production `4c1480e6` (both read with `wrangler deployments list` on 3 Dec); app source
+  0.7.0+31 unchanged; what the Redmi runs now is unknown (an app 0.7.3 was written on the other laptop but reported
+  not built).
+- **Known wrong or unprotected, still:** FR13 under box noise at 0.90 and shallower; FR13-few (one or two far boxes, +1
+  or +2, maybe part of the field's ±1); FR13-outside (Decision 18); FR18, FR14/S29, FR04, S03/S04/R04, S07 unchanged.
+  Zero physical counts; every figure above is a development figure.
+- **Recovered (3 Dec, user: "Yes, download it"): the lost Worker 0.7.1 to 0.7.3 source.** Downloaded read-only from
+  Cloudflare's API (GET only, wrangler's OAuth token, never printed) into `D:\dev\recovered-staging-20261203\download`.
+  The 0.7.0 download equals the repo's tsc output `47a9278f` byte for byte, so the deployed files are tsc output with
+  comments. The TypeScript was rebuilt per version in a worktree (`D:\dev\recovered-staging-20261203\wt`, local branch
+  `recover/staging-nov-20261203`, no commits) and compiles byte-identically [M, checked twice independently]:
+  0.7.1 → `49c37401` = staging `81f2f007` (15 Nov); 0.7.2 → `c40a08d1` = `90378ddb` (20 Nov); 0.7.3 → `1a1ddd43` =
+  `43f1b17a` (22 Nov, live). Sources: `D:\dev\recovered-staging-20261203\src\index-0.7.{1,2,3}.ts`. Only the type
+  annotations are a guess (they leave no trace in the output). Creating the worktree fetched about 272 MB of the repo's
+  LFS objects from GitHub into `.git/lfs`.
+  - 0.7.1: four stricter checks tuned on "the farm photos of 3 July 2026" (`reports/farm-photos-20261114`, lost; AI visual
+    counts [V]): photo refusals TOPS_IN_PHOTO and WEAK_PHOTO ("count this block by hand"), retake reasons for a layer
+    filled beside a tall box and for a column edge step (EDGE_STEP 0.15, aimed at FR13), doubts column_edge_step,
+    boxes_between_layers, weak_boxes; four new `stack_columns` keys. The stacking rule is shielded (`ruleDoubts`).
+  - 0.7.2: an FR13 "stack behind" rule, off (option `stackBehind`, not settable by requests; a 21 Nov review found it
+    could release a wrong total); answers to uploads without a credential stored under `state/staging/answers/` (new R2
+    kind `open_answer`); the admin result route falls back to it; new admin route `GET /v1/admin/scans?day=`.
+  - 0.7.3: the server side of the angle fix: a side photo the phone refused but the operator kept (`side_kept`) is never
+    trusted, never sets H, and the block is withheld as needs_view. App 0.7.0+31 never sends it; the app 0.7.3 source is
+    lost.
+  - Every change only tightens; RULE_DEFAULTS, `exact`, statuses, fingerprint v3 and `grid_contract` "0.7.0" unchanged.
+    No record of the user's approval of these guards, the new R2 prefix or the deploys was recovered.
+  - 7 Nov tests on the rebuilt sources [M]: 0.7.1 270/236/2 fail/32 todo; 0.7.2 and 0.7.3 270/234/4 fail/32 todo. The
+    failures are expected changes (pipeline_version pin, four new column keys in the MUTAA pin, the open-answer log and
+    admin fallback in observe.test.mjs:24 and :139, the last not re-checked). The 0.7.1 to 0.7.3 tests are lost.
+  - Compare [S/R], 106 rule cases noise-free: 0.7.0 releases 62 (50 wrong), 0.7.3 releases 44 (32 wrong), 3 Dec guard 21
+    (9 wrong); 6,360 noisy runs: wrong 2,455 / 1,651 / 1,095. Neither guard releases anything 0.7.0 withheld or changes
+    a released total. Coverage cost: 0.7.3 0 right runs; 3 Dec guard 16 right runs (FR01 2, FR08 2, FR13-few 12) plus 3
+    FR17 runs inside their range. Field shape (12 with 3 to 5 far boxes, 840 runs): wrong 522 / 229 / 173. Full report:
+    `D:\dev\recovered-staging-20261203\workflow\reconcile.md`.
+  - Today's uncommitted work is saved outside the repo: `D:\dev\recovered-staging-20261203\dec3-guard\` (patch and file
+    copies).
+- **Waiting on the user:** the retake wording; whether many deep blocks being withheld is acceptable until a split is
+  designed (Plan 4 Decision 0 coverage floor); Decision 18 on farm day A; commit and push of this work.
+- **Next steps, in order:** (1) with the user's OK, commit the recovered 0.7.1, 0.7.2 and 0.7.3 sources on
+  `rollout/0.4.12-staging` as three commits with the test updates (pipeline_version pin, MUTAA key strip, observe
+  tests), then port the 3 Dec guard on top and re-run the compare; keep it only if nothing becomes newly released or
+  newly wrong; (2) get the 20 Nov scan ids (the app's history or that session) and
+  fetch their stored answers read-only from R2 (`state/staging/jobs/<id>.json`; wrangler cannot list objects) into a
+  new dated report folder, then replay offline as a check only, never to tune `STEP_*`; (3) commit on
+  `rollout/0.4.12-staging` and push, with the user's OK; (4) the ±1 and angle (app 0.7.3) findings; (5) farm day A
+  planning as in the 6 Nov entry.
+
 ## 2026-11-06 (latest) - Plan 5 Phase 2: app 0.7.0+31 shows the stacking rule (Claude Code, `rollout/0.4.12-staging`)
 
 **Pushed, not deployed, not installed, 0 detector calls.** Phase 1 committed as `e6afb48` (the user said "do next

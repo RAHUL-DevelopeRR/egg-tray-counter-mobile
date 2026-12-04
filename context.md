@@ -1,3 +1,23 @@
+> 2026-12-04 (latest): **The lost Worker 0.7.1 to 0.7.3 is back in git** (rebuilt from the staging bundles, byte-identical).
+> - **User approval, 4 Dec:** "Yes, do both", to "Commit the recovered 0.7.1–0.7.3 source to rollout/0.4.12-staging, then
+>   test today's guard on top?". Committed as `7dd24a2`, `c3bae2e`, `63331ce`, and pushed to
+  `origin/rollout/0.4.12-staging` on the user's "Yes, push" (4 Dec). The 3 Dec guard is
+>   ported onto 0.7.3 in the working tree, uncommitted.
+> - Still no record of the user's approval for what the other laptop added in 0.7.1 to 0.7.3 (the 0.7.1 thresholds, the
+>   `state/staging/answers/` R2 prefix, the staging deploys); the commits say so. To be asked.
+>
+> 2026-12-03 (latest): **New laptop; the work after 7 Nov is not in git.** The laptop used through November died with
+> unpushed work (20 Nov field scans analysis, a stack-behind guardrail, an app 0.7.3 angle fix). Staging was redeployed
+> from it (`81f2f007` 15 Nov, `90378ddb` 20 Nov, `43f1b17a` 22 Nov, live), so its Worker code survives only on Cloudflare.
+> - **User approval, 3 Dec:** build the Plan 5 Phase 1b stepped-column guard now ("Yes, build it now"): a stepped column
+>   (a stack behind showing above a front stack) is withheld with the face named, one setting `mixedColumn: "withhold"`,
+>   four thresholds set on synthetic data; the user accepted that many deep blocks may get "retake" instead of a number.
+>   Built in the working tree, not committed, not deployed. The threshold values were not shown in the question and
+>   await confirmation; the retake wording is a placeholder.
+> - **Plan 5 Decision 18 (can a partial stand outside the block's rectangle):** the user is not sure; check on farm day A.
+>   Until then a stepped column is never split and counted.
+> - **User approval, 3 Dec:** read the 20 Nov field scans from R2 (read-only), with the user signing in to Cloudflare.
+>
 > 2026-11-06 (latest): **App 0.7.0+31 (Plan 5 Phase 2) shows the stacking rule:** hidden stacks drawn "=H" and called
 > "full by the stacking rule, not seen", never counted, exact or verified; the residual line says the estimate is wrong
 > if the rule was broken; a withheld rule block shows its reason in plain words and figures that are never a total.
