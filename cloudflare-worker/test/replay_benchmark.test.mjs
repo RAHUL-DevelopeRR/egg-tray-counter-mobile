@@ -21,17 +21,35 @@ test('per-face verdicts equal the Python evaluation of the 0.4.11 logic on all 5
   assert.deepEqual(mismatches.map(f => f.id), []);
 });
 
+// Worker 0.7.1 (recovered 3 Dec 2026 from staging version 81f2f007; its own tests were lost) adds two photo refusals.
+// On the saved MUTAA photos they change exactly three capture verdicts, pinned here; the metrics stay the 0.4.12 ones.
+// M16-FAR straight was accepted and is now refused; the two left photos were already refused and gain a reason.
+const TALL_TOPS = 'tall boxes on the tops of the stacks (camera above the block, or cover trays on top); hold the phone level at mid-height';
+const WEAK_PHOTO = 'the trays are hard to make out in this photo (dark trays, poor light or too far away); retake closer in good light, or count this block by hand';
+const CAPTURE_071 = {
+  'mutaa:M16-FAR straight': saved => ({accepted: false, reasons: [TALL_TOPS]}),
+  'mutaa:L-115 left': saved => ({accepted: false, reasons: [...saved.reasons, WEAK_PHOTO]}),
+  'mutaa:M16-NEAR left': saved => ({accepted: false, reasons: [...saved.reasons, WEAK_PHOTO]}),
+};
+
 test('replaying the saved MUTAA responses reproduces their 0.4.12 stack columns and capture verdicts', () => {
+  const changed = [];
   for (const t of registry.trios.filter(t => t.id.startsWith('mutaa:'))) {
     const saved = loadJson(t.response);
     const replay = w.modelDiagnostics('replay', Object.fromEntries(VIEWS.map(v => [v, {count: 0, confidence: 0,
       detections: saved.views[v].detections, image: saved.views[v].image}])), {}, {EGGS_PER_TRAY: '30'}, 0);
     for (const v of VIEWS) {
-      // 0.4.14 adds doubts per column; every 0.4.12 field must be unchanged.
-      assert.deepEqual(replay.views[v].stack_columns.map(({doubts, ...c}) => c), saved.views[v].stack_columns, `${t.id} ${v}`);
-      assert.deepEqual(replay.block.capture[v], saved.block.capture[v], `${t.id} ${v}`);
+      // 0.4.14 adds doubts per column; 0.7.1 adds four per-column measures (box_levels, top_box_scale,
+      // walk_filled_beside_tall, weak_levels). Every 0.4.12 field must be unchanged.
+      assert.deepEqual(replay.views[v].stack_columns.map(({doubts, box_levels, top_box_scale, walk_filled_beside_tall, weak_levels, ...c}) => c),
+        saved.views[v].stack_columns, `${t.id} ${v}`);
+      const was = saved.block.capture[v];
+      const expected = CAPTURE_071[`${t.id} ${v}`];
+      if (expected) changed.push(`${t.id} ${v}`);
+      assert.deepEqual(replay.block.capture[v], expected ? {...was, ...expected(was)} : was, `${t.id} ${v}`);
     }
   }
+  assert.deepEqual(changed.sort(), Object.keys(CAPTURE_071).sort());
 });
 
 test('accepted labelled faces: no wrong count beyond the known img-30 (78 for 80)', () => {

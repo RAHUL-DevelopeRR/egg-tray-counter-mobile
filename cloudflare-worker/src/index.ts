@@ -465,7 +465,8 @@ function readOptionalCellIds(form: FormData): Record<string, string> {
 type SpanColumn = { column: number; model_boxes: number; span_count: number; walk_count: number; walk_filled: number;
   walk_unresolved_gaps?: number; perspective_gradient: number | null; pitch_px: number; box_height_px?: number;
   duplicate_boxes: number; x_min: number; x_max: number; y_first: number; y_last: number; doubts?: string[];
-  rim_count?: number | null; rim_confidence?: number | null };
+  rim_count?: number | null; rim_confidence?: number | null; top_box_scale?: number; walk_filled_beside_tall?: number;
+  box_levels?: number; weak_levels?: number };
 type FaceColumn = { layers: number; filled: number; doubts: string[]; scale: number; recessed: boolean; count_agreement: boolean; reason: string | null; source: string };
 type CellReading = { face: string; layers: number; gap_filled: number; doubts: string[]; trusted: boolean };
 type Cell = { x: number; y: number; status: string; layers: number | null; source: string; filled_layers?: number; verified?: boolean;
@@ -495,22 +496,33 @@ const roundHalfEven = (v: number) => {
 // Port of layer_span.walk_layers: count layers with a slowly varying local pitch, merging
 // duplicate boxes and filling short runs of missed layers. Exact on 51/53 reference stacks (span: 40/53).
 // A gap hiding more than MAX_FILLED_PER_GAP layers is not bridged; it is reported as unresolved.
-function walkLayers(ysIn: number[], height: number) {
+// 0.7.1, counted but never used to change the count: between_layers, the boxes dropped as duplicates that lie at least
+// BETWEEN_LAYERS_MIN x the local pitch from the last counted box (a box between two counted layers, not a second box on
+// one tray); filled_beside_tall, the layers filled into a gap that has one of tallYs (the centres of the column's boxes
+// over ODD_BOX_SCALE x its median height) at either end.
+function walkLayers(ysIn: number[], height: number, tallYs: number[] = []) {
   const ys = [...ysIn].sort((a, b) => a - b);
-  if (!ys.length) return { count: 0, gaps: [] as number[], duplicates: 0, filled: 0, unresolved_gaps: 0, perspective_gradient: null as number | null };
+  if (!ys.length) return { count: 0, gaps: [] as number[], duplicates: 0, filled: 0, unresolved_gaps: 0, perspective_gradient: null as number | null,
+    between_layers: 0, filled_beside_tall: 0 };
   const rawGaps = ys.slice(1).map((y, i) => y - ys[i]);
   const real = rawGaps.filter(g => g > 0.5 * height);
   const globalPitch = real.length ? median(real) : height;
   let pitch = globalPitch;
-  let count = 1, duplicates = 0, filled = 0, unresolved = 0, last = ys[0];
+  let count = 1, duplicates = 0, filled = 0, unresolved = 0, between = 0, besideTall = 0, last = ys[0];
   const gaps: number[] = [];
   for (const y of ys.slice(1)) {
     const gap = y - last;
-    if (gap < 0.65 * pitch) { duplicates++; continue; }          // duplicate or stray half-pitch box
+    if (gap < 0.65 * pitch) {          // duplicate or stray half-pitch box
+      duplicates++;
+      if (gap >= BETWEEN_LAYERS_MIN * pitch) between++;
+      continue;
+    }
     const steps = Math.max(1, roundHalfEven(gap / pitch));
+    const from = last;
     last = y;
     if (steps - 1 > MAX_FILLED_PER_GAP) { unresolved++; count++; continue; }
     if (steps > 1) filled += steps - 1;
+    if (steps > 1 && (tallYs.includes(from) || tallYs.includes(y))) besideTall += steps - 1;
     count += steps;
     for (let k = 0; k < steps; k++) gaps.push(gap / steps);
     pitch = Math.min(Math.max(median(gaps.slice(-3)), 0.6 * globalPitch), 1.4 * globalPitch);
@@ -520,7 +532,8 @@ function walkLayers(ysIn: number[], height: number) {
     const third = Math.max(2, Math.floor(gaps.length / 3));
     gradient = roundHalfEven(1000 * median(gaps.slice(0, third)) / median(gaps.slice(-third))) / 1000;
   }
-  return { count, gaps, duplicates, filled, unresolved_gaps: unresolved, perspective_gradient: gradient };
+  return { count, gaps, duplicates, filled, unresolved_gaps: unresolved, perspective_gradient: gradient,
+    between_layers: between, filled_beside_tall: besideTall };
 }
 
 // Doubts: a stack reading that may have lost a tray with nothing else to show for it (2026-11-01 miss taxonomy,
@@ -538,19 +551,55 @@ function walkLayers(ysIn: number[], height: number) {
 //   at least 2.0);
 // - cut_at_frame_side: the column touches the left or right frame edge, so it may be part of a stack;
 // - pitch_differs: the column's layer pitch is over 1.2x the face's, a nearer stack or another block (M16-FAR).
-// A doubt never refuses a count. It only keeps that reading from verifying a stack.
+// From the farm photos of 3 July 2026 (0.7.1, reports/farm-photos-20261114; the counts there are AI visual, not physical):
+// - column_edge_step: at one break in the column, the three boxes above and the three below all lie more than 0.15 x
+//   the column's median box width apart on the left or the right edge: two stacks in one column (a short stack with
+//   the stack behind it showing above, FR13) or a stack partly hidden by another (photo 128 x0.23: 0.235, read 20 for
+//   a counted 10; photo 033 x0.65: 0.215, read 11 for a counted 20; the largest step on a matching unflagged reading
+//   was 0.099). Unlike the other doubts it is also a retake reason (faceColumns);
+// - boxes_between_layers: two or more boxes were dropped as duplicates although they lie at least 0.35 x the local
+//   pitch from the last counted box, so the pitch was probably taken as two layers and the boxes between were lost
+//   (photo 033 x0.65: 3 such boxes; matching unflagged readings had at most 1);
+// - weak_boxes: two or more tray levels whose best box is under 0.45 confidence, 0.10 above the detector's cutoff;
+//   where the detector barely sees two trays of a stack, others are likely below the cutoff, and at a stack end
+//   nothing else shows it (photo 140 x0.53: 5 of 19 levels, read 19 for a counted 20).
+// A doubt never refuses a count by itself. It keeps that reading from verifying a stack (buildBlock). Two things also
+// carry a retake reason (faceColumns): column_edge_step, and a layer filled in beside a tall box
+// (walk_filled_beside_tall, which is not a doubt). The three 0.7.1 doubts are left out of the stacking rule
+// (NEW_DOUBTS_0_7_1 below).
 const ODD_BOX_SCALE = 1.5;
 const SHORT_END_BOX = 0.6;
 const FRAME_MARGIN_BOXES = 1;
 const SIDE_TOUCH_FRACTION = 0.005;
 const PITCH_DIFFERS_SCALE = 1.2;
-type Box = { x: number; y: number; width: number; height: number };
+const EDGE_STEP_WINDOW = 3;  // boxes compared on each side of a break
+const EDGE_STEP = 0.15;  // of the column's median box width
+const BETWEEN_LAYERS_MIN = 0.35;  // of the local pitch; closer than this is a second box on the same tray
+const BETWEEN_LAYERS_BOXES = 2;
+// These two move with the detector's cutoff (CONFIDENCE in wrangler.jsonc, 35 = 0.35): a weak box is one within 0.10
+// of it. Measure again when the cutoff or the detector version changes.
+const WEAK_BOX_CONFIDENCE = 0.45;
+const WEAK_BOXES = 2;
+// The 0.7.1 doubts may make the Worker stricter, never more lenient. The stacking rule treats a doubted reading more
+// leniently than a clean one in two places: a doubted back corner below the full height is kept at its reading instead
+// of withholding the total (Decision 9), and a doubted reading is left out of the basis for the full height H, which can
+// lower H and the released total. So stackingRule reads doubts through ruleDoubts and decides exactly as on 0.7.0
+// (measured before this: FR05 with two weak tray levels on its low back corner released 289 where 0.7.0 withheld).
+// Everywhere else the three count as doubts: a reading that carries one cannot verify a stack.
+const NEW_DOUBTS_0_7_1 = new Set(["column_edge_step", "boxes_between_layers", "weak_boxes"]);
+/** A reading's doubts as the stacking rule sees them: without the 0.7.1 doubts. */
+const ruleDoubts = (doubts: string[]) => doubts.filter(d => !NEW_DOUBTS_0_7_1.has(d));
+// The two 0.7.1 column retake reasons (faceColumns).
+const BESIDE_TALL_REASON = "the top of this stack shows in the photo, so a layer may be counted twice; hold the phone level at mid-height and retake this face";
+const EDGE_STEP_REASON = "this column shows two stacks, or a stack partly hidden by another; stand square to the face so each stack is seen whole, and retake this face";
+type Box = { x: number; y: number; width: number; height: number; confidence: number };
 
 // Boxes grouped into stack columns by x: a box joins the last column when it lies within 0.6 x the median box width
 // of that column's mean x.
 function groupColumns(detections: Prediction[]): { groups: Box[][]; medianWidth: number } {
   const boxes = detections.filter(d => [d.x, d.y, d.width, d.height].every(v => Number.isFinite(v)) && d.width! > 0 && d.height! > 0)
-    .map(d => ({ x: d.x!, y: d.y!, width: d.width!, height: d.height! }));
+    .map(d => ({ x: d.x!, y: d.y!, width: d.width!, height: d.height!,
+      confidence: typeof d.confidence === "number" && Number.isFinite(d.confidence) ? d.confidence : 1 }));
   if (!boxes.length) return { groups: [], medianWidth: 0 };
   const medianWidth = median(boxes.map(b => b.width));
   const groups: Box[][] = [];
@@ -575,11 +624,32 @@ function spanColumns(detections: Prediction[], frame: ImageSize | null = null): 
     const height = median(column.map(b => b.height));
     const real = ys.slice(1).map((y, i) => y - ys[i]).filter(g => g > 0.5 * height);
     const pitch = real.length ? median(real) : height;
-    const walk = walkLayers(ys, height);
+    const walk = walkLayers(ys, height, column.filter(b => b.height > ODD_BOX_SCALE * height).map(b => b.y));
     const doubts: string[] = [];
     if (wide.some(b => column.includes(b) || Math.abs(b.x - centres[index]) < b.width / 2)) doubts.push("box_over_two_stacks");
     if (column.some(b => b.height > ODD_BOX_SCALE * height)) doubts.push("box_over_two_trays");
     if ([ordered[0], ordered[ordered.length - 1]].some(b => b.height < SHORT_END_BOX * height)) doubts.push("end_box_cut_short");
+    // Edge step: how far ALL of the three boxes below a break lie beyond ALL of the three above it, left or right edge.
+    // One odd box cannot trigger it.
+    let edgeStep = 0;
+    for (let k = EDGE_STEP_WINDOW; k <= ordered.length - EDGE_STEP_WINDOW; k++) {
+      const above = ordered.slice(k - EDGE_STEP_WINDOW, k), below = ordered.slice(k, k + EDGE_STEP_WINDOW);
+      for (const edge of [(b: Box) => b.x - b.width / 2, (b: Box) => b.x + b.width / 2]) {
+        const up = above.map(edge), down = below.map(edge);
+        edgeStep = Math.max(edgeStep, Math.min(...down) - Math.max(...up), Math.min(...up) - Math.max(...down));
+      }
+    }
+    if (edgeStep > EDGE_STEP * median(column.map(b => b.width))) doubts.push("column_edge_step");
+    if (walk.between_layers >= BETWEEN_LAYERS_BOXES) doubts.push("boxes_between_layers");
+    // One confidence per tray level: boxes within 0.65 pitch are one tray (as in walkLayers); its best box speaks for it.
+    const levels: number[] = [];
+    let levelY = -Infinity;
+    for (const b of ordered) {
+      if (b.y - levelY < 0.65 * pitch) levels[levels.length - 1] = Math.max(levels[levels.length - 1], b.confidence);
+      else { levels.push(b.confidence); levelY = b.y; }
+    }
+    const weakLevels = levels.filter(c => c < WEAK_BOX_CONFIDENCE).length;
+    if (weakLevels >= WEAK_BOXES) doubts.push("weak_boxes");
     if (frame && frame.width > 0 && frame.height > 0) {
       const top = Math.min(...column.map(b => b.y - b.height / 2)), bottom = Math.max(...column.map(b => b.y + b.height / 2));
       if (top < FRAME_MARGIN_BOXES * height || frame.height - bottom < FRAME_MARGIN_BOXES * height) doubts.push("end_at_frame_edge");
@@ -591,7 +661,9 @@ function spanColumns(detections: Prediction[], frame: ImageSize | null = null): 
       pitch_px: roundHalfEven(pitch * 100) / 100, box_height_px: roundHalfEven(height * 100) / 100, duplicate_boxes: column.length - real.length - 1,
       x_min: roundHalfEven(Math.min(...column.map(b => b.x - b.width / 2)) * 10) / 10,
       x_max: roundHalfEven(Math.max(...column.map(b => b.x + b.width / 2)) * 10) / 10,
-      y_first: roundHalfEven(ys[0] * 10) / 10, y_last: roundHalfEven(ys[ys.length - 1] * 10) / 10, doubts };
+      y_first: roundHalfEven(ys[0] * 10) / 10, y_last: roundHalfEven(ys[ys.length - 1] * 10) / 10, doubts,
+      top_box_scale: roundHalfEven(100 * Math.max(...ordered.slice(0, TOP_BOXES).map(b => b.height)) / height) / 100,
+      walk_filled_beside_tall: walk.filled_beside_tall, box_levels: levels.length, weak_levels: weakLevels };
   });
   // Floor line: stacks stand on one floor, so a bottom box over half a pitch above both neighbours' marks a lost
   // bottom tray. Set-back stacks are left out (their bottoms sit higher), and so are the two end stacks: with one
@@ -632,6 +704,11 @@ function faceColumns(columns: SpanColumn[], name: string): FaceColumn[] {
     else if (rim !== null && rimConf >= MIN_RIM_CONFIDENCE && rim !== layers) reason = `rim edges count ${rim} layers but boxes count ${layers}; retake this face`;
     else if (c.perspective_gradient !== null && c.perspective_gradient > MAX_PERSPECTIVE_GRADIENT)
       reason = `camera looked down on the stack (spacing ratio ${c.perspective_gradient}); hold the phone level at mid-height`;
+    // 0.7.1, after every earlier reason so that none of them changes. A tall box's centre is not a tray centre, so a gap
+    // beside it measures the box, not a missing tray (farm photos 001 and 099: the detector boxes the visible top of a
+    // stack, and the layer filled in beside that box may be a tray counted twice).
+    else if (c.walk_filled_beside_tall) reason = BESIDE_TALL_REASON;
+    else if ((c.doubts ?? []).includes("column_edge_step")) reason = EDGE_STEP_REASON;
     return { layers, filled: c.walk_filled ?? 0, doubts: c.doubts ?? [], scale, recessed: scale < RECESS_SCALE,
       count_agreement: reason === null, reason, source: name };
   });
@@ -726,7 +803,8 @@ function stackingRule(cells: Cell[], X: number, Y: number, sidesSeen: string[], 
   };
   const readings = (c: Cell) => (c.readings ?? []) as CellReading[];
   const isFace = (c: Cell) => !c.hidden && c.status === "observed";
-  const unDoubted = (r: CellReading) => !r.gap_filled && !r.doubts.length;
+  // The 0.7.1 doubts do not count here (ruleDoubts): every use below would otherwise release or change a number.
+  const unDoubted = (r: CellReading) => !r.gap_filled && !ruleDoubts(r.doubts).length;
   const candidate = (r: CellReading) => (opts.basis === "doubted_allowed" || unDoubted(r)) && eligible(r.face);
   const isBackCorner = (c: Cell) => c.y === Y - 1 && (c.x === 0 || c.x === X - 1);
   const faceOrder = (faces: Set<string>) => RULE_FACE_ORDER.filter(f => faces.has(f));
@@ -951,7 +1029,8 @@ function buildBlock(straightCols: SpanColumn[], leftCols: SpanColumn[], rightCol
     // Agreeing faces, or one layer apart: keep the reading with fewest gap-filled layers (STRAIGHT on a tie)
     // and record the ambiguity so the total is only an estimate.
     const best = [...readings].sort((a, b) => a.col.filled - b.col.filled || Number(a.name !== "straight") - Number(b.name !== "straight"))[0].col;
-    // Verified by two different captures: readings of one photo or its copies never count twice.
+    // Verified by two different captures: readings of one photo or its copies never count twice. Every doubt counts
+    // here, the 0.7.1 ones included.
     const clean = readings.filter(r => r.col.layers === best.layers && !r.col.filled && !r.col.doubts.length && trust(r.name))
       .map(r => captureOf(r.name));
     Object.assign(cell, { status: "observed", layers: best.layers, filled_layers: best.filled, source, readings: asRead,
@@ -1008,6 +1087,25 @@ const GATE = {
 };
 const NO_STACKS = "no stacks detected";
 const SIDEWAYS = "the trays look sideways or unclear in this photo; hold the phone level and retake";
+// 0.7.1 (farm photos of 3 July 2026). Tops: the detector puts one tall box on the visible top of a stack, and the walk
+// then over-reads (099: 5 of 5 columns at 3.7-4.0, readings up to 35 for a counted 20; 001: 5 of 6; every accepted
+// face with the right total had at most 1 column in 4 over 1.5). A column has a tall top when one of its top TOP_BOXES
+// boxes is over ODD_BOX_SCALE x its median box height (three, not one: on 001 the tall box sat under boxes of the row
+// behind). The photo is refused when more than TOPS_MAX_SHARE of at least TOPS_MIN_COLUMNS columns have one.
+// - From three columns up only: one- and two-stack faces are left to the box_over_two_trays doubt and the column retake
+//   reason. Good single stacks reach 1.6-1.7, and on a two-stack face "more than half" means both stacks, on thin evidence.
+// - "More than half", not "at least half": at least half would also refuse one library photo (img-26, 2 of 4 columns)
+//   that holds two matching, unflagged stacks.
+// The cause is not known from the boxes (a camera above the block and cover trays boxed with the top tray look the
+// same), so the reason names both. A level photo of stacks that all carry such a box is refused again: a known cost.
+const TOP_BOXES = 3;
+const TOPS_MIN_COLUMNS = 3;
+const TOPS_MAX_SHARE = 0.5;
+const TOPS_IN_PHOTO = "tall boxes on the tops of the stacks (camera above the block, or cover trays on top); hold the phone level at mid-height";
+// Weak photo: at least this share of the boxed tray levels is under WEAK_BOX_CONFIDENCE (black trays, photo 086: every
+// tray box within 0.04 of the cutoff). At that share no scored stack matched its count.
+const MAX_WEAK_SHARE = 0.5;
+const WEAK_PHOTO = "the trays are hard to make out in this photo (dark trays, poor light or too far away); retake closer in good light, or count this block by hand";
 const CAPTURE_ADVICE = "Step closer and face the block squarely; the whole face must fill the frame";
 type CaptureMetrics = { columns: number; model_boxes: number; pitch_px: number | null; pitch_frac: number | null;
   height_frac: number | null; coverage_x: number | null; pitch_gradient: number | null; recessed_columns: number;
@@ -1065,6 +1163,11 @@ function captureQuality(columns: SpanColumn[], imageWidth: number | null, imageH
   const fillsHeight = heightFrac !== null && heightFrac >= GATE.full_height_waiver;
   if (coverage !== null && coverage < minCoverage && !fillsHeight) reasons.push("stacks cover too little of the frame width");
   if (heightFrac !== null && heightFrac < GATE.min_height_frac) reasons.push("stacks are too small in the frame (too far away)");
+  // 0.7.1: both after every earlier reason, so the advice a photo already got keeps its place (sideways stays first).
+  const tops = ordered.filter(c => (c.top_box_scale ?? 0) > ODD_BOX_SCALE);
+  if (ordered.length >= TOPS_MIN_COLUMNS && tops.length > TOPS_MAX_SHARE * ordered.length) reasons.push(TOPS_IN_PHOTO);
+  const boxLevels = ordered.reduce((s, c) => s + (c.box_levels ?? 0), 0), weakLevels = ordered.reduce((s, c) => s + (c.weak_levels ?? 0), 0);
+  if (boxLevels > 0 && weakLevels / boxLevels >= MAX_WEAK_SHARE) reasons.push(WEAK_PHOTO);
   return { accepted: !reasons.length, reasons, metrics: {
     columns: ordered.length, model_boxes: ordered.reduce((s, c) => s + c.model_boxes, 0),
     pitch_px: Math.round(faceMedian * 100) / 100, pitch_frac: round3(pitchFrac), height_frac: round3(heightFrac),
@@ -2125,7 +2228,7 @@ async function reconstructPair(request: Request, env: Bindings) {
 // Open mode (AUTH_MODE unset or "open") never reaches this code: jobs and idempotency are enforce-only, so the
 // installed 0.4.11 app keeps exactly today's answers until production is promoted. Observe mode reaches it for
 // every request that carries a credential.
-const PIPELINE_VERSION = "worker-0.7.0";
+const PIPELINE_VERSION = "worker-0.7.1";
 // How long a claimed job is left to its attempt before a retry may take it over. Cloudflare keeps waitUntil work alive
 // for at most 30 s after the client disconnects, so an attempt whose phone gave up (the app's 90 s receive timeout, or
 // a dropped link the edge noticed) is cancelled by about 120 s after the claim and writes nothing; one whose
@@ -2887,7 +2990,9 @@ async function routeEnforced(request: Request, env: Bindings, url: URL, mode: Au
 
 export { base64, buildBlock, captureQuality, faceColumns, fuseCounts, fuseCells, medianBoxAspect, modelDiagnostics, readCellIds, readOptionalCellIds,
   strayGroups, boxOverlapScore, duplicateViews, assembleGrid, assumeHidden, gridInventory, cornerReading, readDeclaration, readTopViewTaps, blockResult,
-  sideCheck, spanColumns, walkLayers, worstView, mode, stackingRule, RULE_DEFAULTS };
+  sideCheck, spanColumns, walkLayers, worstView, mode, stackingRule, RULE_DEFAULTS,
+  // The four 0.7.1 reason strings, for the tests (one wording, one place).
+  BESIDE_TALL_REASON, EDGE_STEP_REASON, TOPS_IN_PHOTO, WEAK_PHOTO };
 
 export default {
   async fetch(request, env, ctx): Promise<Response> {
