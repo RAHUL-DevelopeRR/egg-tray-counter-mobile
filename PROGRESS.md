@@ -1,5 +1,28 @@
 # Progress
 
+## 2026-12-04 - Test photo sets for another phone (Claude Code, `rollout/0.4.12-staging`; written 6 Dec)
+
+**No code change. Nothing deployed, installed or committed by this task. 0 paid calls.**
+
+- **Asked (4 Dec 2026, user):** photos of one block in STRAIGHT, LEFT and RIGHT views, from the server or the MUTAA
+  audit files, to test gallery scans on another phone.
+- **Found:** the repo's own audits (`reports/mutaa-manual-vs-backend-20261031/README.md`,
+  `benchmarks/registry-20261101/README.md`) hold no genuine three-face trio among the MUTAA sets. The only set marked
+  `genuine: true` in the replay registry is the 13 Oct field scan `9b4c783e` (4 x 3 block), whose photos were never in git.
+- **Read from R2, read-only:** `wrangler r2 object get --remote` of the three keys
+  `scans/9b4c783e-7edb-43ed-b7d2-2f8eed889f60/{straight,left,right}/<sha256>`, the hashes taken from
+  `reports/experiment-stack-faces-20261015/annotations.json`. All three SHA-256 match [M]. Nothing written to R2.
+  Production's `/v1/scans/<id>/archive` returns 404 (route absent on `4c1480e6`); staging's needs the admin token.
+- **Written outside the repo:** `D:\dev\test-photos-20261204\` (README plus 5 sets: `9b4c783e`; L-100 and L-80, whose
+  side photos are front views; M16-NEAR and M16-FAR from `reports/mutaa-20260916/originals`, copied, originals
+  untouched) and three zips under 30 MB, sent to the user. None of the sets has a physical count; the expected
+  staging answer for all five is no total (5 Nov replay [R] at 0.7.0 for `9b4c783e`: needs_view, side repeats front).
+- **Still out of reach:** the 20 Nov field scans (3 x 3 block): their scan ids are unknown, and listing them needs the
+  staging admin token, which is missing.
+- **Artifact versions:** unchanged from the entry below (Worker source 0.7.3 `63331ce` plus the uncommitted guard port,
+  staging `43f1b17a`, production `4c1480e6`, test phone app 0.7.0+31).
+- **Next steps:** unchanged from the entry below.
+
 ## 2026-12-04 - Worker 0.7.1 to 0.7.3 committed from the staging bundles; 3 Dec guard ported onto 0.7.3 (Claude Code, `rollout/0.4.12-staging`)
 
 **Three commits, pushed. Guard port uncommitted. Not deployed, not installed. 0 paid calls.**
