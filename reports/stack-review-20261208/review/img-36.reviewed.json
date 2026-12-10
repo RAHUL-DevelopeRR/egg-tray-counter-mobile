@@ -1,0 +1,1531 @@
+{
+ "photo": "img-36",
+ "tier": "V",
+ "method": "two blind Claude Code reviewers (A, B) from the pixels, handwritten labels painted out, then a reconciler who re-inspected every disagreement; 8 Dec 2026; evidence tier V (AI visual), not reviewed by the user",
+ "stacks": [
+  {
+   "id": "S1",
+   "role": "neighbour",
+   "depth_row": 2,
+   "x_floor_min": 0,
+   "x_floor_max": 70,
+   "top_visible": false,
+   "bottom_visible": true,
+   "visible_layers": null,
+   "visible_layers_min": 15,
+   "covers_on_top": null,
+   "confidence": "low",
+   "notes": "Leftmost stack of the separate background block (floor at y about 478, tray pitch about 16 px, so well behind the main block). It lies left of a diagonal seam of dark gaps that runs from about (5,200) to (72,427). The stacks lean right going down, so above y about 200 this stack is outside the left frame edge, and its top is cut. Bottom on the floor at x 0-70 is visible. Rows run at about 16 px pitch from about y 200 to 475; a profile on the sliver found 14 peaks from 270 down, and by eye about 17. Count not reliable, so lower bound only. No boxes in either set."
+  },
+  {
+   "id": "S2",
+   "role": "neighbour",
+   "depth_row": 2,
+   "x_floor_min": 40,
+   "x_floor_max": 150,
+   "top_visible": true,
+   "bottom_visible": false,
+   "visible_layers": null,
+   "visible_layers_min": 17,
+   "covers_on_top": null,
+   "confidence": "low",
+   "notes": "Second stack of the left background block, right of the seam. Top tray at y about 160 under pulp sheets (count unclear). A blue-channel profile along the leaning stack gives 18 evenly spaced rows (161, 178, 198, 215, 232, 249, 266, 281, 299, 315, 332, 348, 364, 379, 395, 409, 423, 438; pitch about 16.3). Below about y 430 the stack is behind the pulp cover of S4, so its bottom is hidden. The floor of this block is at about y 478, which leaves room for about 2 more rows that cannot be seen. Rows are small, so lower bound only. No boxes."
+  },
+  {
+   "id": "S3",
+   "role": "target",
+   "depth_row": 1,
+   "x_floor_min": 110,
+   "x_floor_max": 235,
+   "top_visible": true,
+   "bottom_visible": false,
+   "visible_layers": 10,
+   "visible_layers_min": 10,
+   "covers_on_top": null,
+   "confidence": "medium",
+   "notes": "Back-row stack directly behind the short front-left stack S4, seen at x about 105-200 above S4's pulp cover. Its right part is hidden by S5. Rows at about y 143, 178, 205, 232, 262, 290, 315, 343, 367, 392 (3x crop; a blue-channel profile gives the same 10). The 10th row is only partly visible above S4's cover, and everything below is hidden. Tray pitch about 28 px against about 32 px for S5 at the same height, so it stands one row back. Floor x is an estimate. Pulp is visible on top; count unclear."
+  },
+  {
+   "id": "S4",
+   "role": "target",
+   "depth_row": 0,
+   "x_floor_min": 130,
+   "x_floor_max": 255,
+   "top_visible": true,
+   "bottom_visible": true,
+   "visible_layers": 10,
+   "visible_layers_min": 10,
+   "covers_on_top": 1,
+   "confidence": "high",
+   "notes": "Short front-left stack with one pulp cover (y about 410-460). 10 rows at about y 468, 498, 522, 548, 575, 598, 620, 645, 668, 695. Rows alternate between white eggs and orange cups. Counted top-down and bottom-up on a 3x crop; both gave 10. Floor at y about 709, the same line as S5."
+  },
+  {
+   "id": "S5",
+   "role": "target",
+   "depth_row": 0,
+   "x_floor_min": 270,
+   "x_floor_max": 405,
+   "top_visible": true,
+   "bottom_visible": true,
+   "visible_layers": 20,
+   "visible_layers_min": 20,
+   "covers_on_top": null,
+   "confidence": "high",
+   "notes": "Full front stack. Top tray at about y 160, directly under a pulp sheet; bottom at about y 700. A blue-channel profile gives 20 rows (147 to 708), and a visual recount on a 3x crop of the top agrees with the box rows. At least one pulp sheet sits directly on top. More pulp above it may belong to stacks further back, so the cover count is left null."
+  },
+  {
+   "id": "S6",
+   "role": "target",
+   "depth_row": 0,
+   "x_floor_min": 415,
+   "x_floor_max": 555,
+   "top_visible": true,
+   "bottom_visible": true,
+   "visible_layers": 20,
+   "visible_layers_min": 20,
+   "covers_on_top": null,
+   "confidence": "high",
+   "notes": "Full front stack. 20 rows from about y 150 to 700. Both reviewers counted 20, and my profile gives 20 rows plus a feet/floor peak at 723. A stack of 2-3 pulp sheets on top (y 73-133); number unclear."
+  },
+  {
+   "id": "S7",
+   "role": "target",
+   "depth_row": 0,
+   "x_floor_min": 560,
+   "x_floor_max": 715,
+   "top_visible": true,
+   "bottom_visible": true,
+   "visible_layers": 19,
+   "visible_layers_min": 19,
+   "covers_on_top": null,
+   "confidence": "high",
+   "notes": "One tray shorter than its neighbours. Recounted rim by rim on 3x crops: 190, 225, 258, 292, 322, 355, 385, 415, 445, 472, 500, 527, 552, 578, 605, 628, 655, 677, 702, which is 19 (the profile agrees, plus a feet peak at 723). The bottom tray (y about 702) has no box in either set. 2-3 nested pulp sheets on top (y 110-185) with no orange inside; exact number unclear."
+  },
+  {
+   "id": "S8",
+   "role": "target",
+   "depth_row": 0,
+   "x_floor_min": 720,
+   "x_floor_max": 860,
+   "top_visible": true,
+   "bottom_visible": true,
+   "visible_layers": 20,
+   "visible_layers_min": 20,
+   "covers_on_top": null,
+   "confidence": "high",
+   "notes": "Full front stack. 20 rows from about y 150 to 700. Both reviewers counted 20, and my profile gives 20 rows plus a feet peak at 723. 1-2 pulp sheets on top (y 77-143); number unclear."
+  },
+  {
+   "id": "S9",
+   "role": "target",
+   "depth_row": 0,
+   "x_floor_min": 865,
+   "x_floor_max": 1020,
+   "top_visible": true,
+   "bottom_visible": true,
+   "visible_layers": 21,
+   "visible_layers_min": 20,
+   "covers_on_top": 1,
+   "confidence": "medium",
+   "notes": "20 orange trays recounted on 2x crops (155, 190, 225, 258, 293, 325, 360, 392, 420, 450, 483, 508, 534, 560, 588, 613, 638, 662, 688, 713). On top is one pulp sheet (y 127-145), and on that a GREEN plastic tray partly filled with eggs (y 80-125). The green tray holds eggs and is not an empty or pulp cover, so it is counted as layer 21 (both reviewers did the same). If green or partial trays are excluded, S9 = 20. covers_on_top = 1 is the pulp sheet, which lies under the green tray."
+  },
+  {
+   "id": "S10",
+   "role": "target",
+   "depth_row": 1,
+   "x_floor_min": 1035,
+   "x_floor_max": 1135,
+   "top_visible": true,
+   "bottom_visible": true,
+   "visible_layers": 5,
+   "visible_layers_min": 5,
+   "covers_on_top": 1,
+   "confidence": "medium",
+   "notes": "Short stack right of S9, set back (floor at y about 650 against 715-730 for the front row; pitch about 22 px). One tilted pulp cover at y about 465-530. 5 rows at about y 545, 568, 590, 612, 635 (4x crop). Boxes only on the 2nd and 4th. It is unclear whether it belongs to the main block or stands just outside it."
+  },
+  {
+   "id": "S11",
+   "role": "target",
+   "depth_row": 2,
+   "x_floor_min": 1040,
+   "x_floor_max": 1150,
+   "top_visible": true,
+   "bottom_visible": false,
+   "visible_layers": 14,
+   "visible_layers_min": 14,
+   "covers_on_top": null,
+   "confidence": "medium",
+   "notes": "Tall stack behind S10, visible as a sliver right of S9 at x about 1080-1150, y 110-460. A blue-channel profile gives 14 rows (124, 150, 175, 205, 230, 256, 282, 305, 328, 354, 380, 401, 422, 446) plus S10's cover edge at 463, which matches both reviewers. Its lower part is hidden by S10 and its cover. Pitch about 25 px against 33 for S9 at the same height, so about two rows back. Floor x is an estimate. Pulp on top; count unclear. No boxes. Membership in the main block is uncertain."
+  }
+ ],
+ "sets": [
+  {
+   "case": "img-36",
+   "boxes": [
+    {
+     "index": 0,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 1,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 2,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 3,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 4,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 5,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 6,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 7,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 8,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 9,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 10,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 11,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 12,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 13,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 14,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 15,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 16,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 17,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 18,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 19,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 20,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 21,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 22,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 23,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 24,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 25,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 26,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 27,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 28,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 29,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 30,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 31,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 32,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 33,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 34,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 35,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 36,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 37,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 38,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 39,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 40,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 41,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 42,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 43,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 44,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 45,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 46,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 47,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 48,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 49,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 50,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 51,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 52,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 53,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 54,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 55,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 56,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 57,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 58,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 59,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 60,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 61,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 62,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 63,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 64,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 65,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 66,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 67,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 68,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 69,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 70,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 71,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 72,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 73,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 74,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 75,
+     "stack": "S5",
+     "edit": "drop",
+     "why": "duplicate of box 57 (both on the 10th tray of S5, y 433-456)"
+    },
+    {
+     "index": 76,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 77,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 78,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 79,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 80,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 81,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 82,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 83,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 84,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 85,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 86,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 87,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 88,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 89,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 90,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 91,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 92,
+     "stack": "S4",
+     "edit": "keep"
+    },
+    {
+     "index": 93,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 94,
+     "stack": "S4",
+     "edit": "keep"
+    },
+    {
+     "index": 95,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 96,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 97,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 98,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 99,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 100,
+     "stack": "S4",
+     "edit": "keep"
+    },
+    {
+     "index": 101,
+     "stack": "S4",
+     "edit": "keep"
+    },
+    {
+     "index": 102,
+     "stack": "S4",
+     "edit": "keep"
+    },
+    {
+     "index": 103,
+     "stack": "S4",
+     "edit": "keep"
+    },
+    {
+     "index": 104,
+     "stack": "S4",
+     "edit": "keep"
+    },
+    {
+     "index": 105,
+     "stack": "S4",
+     "edit": "keep"
+    },
+    {
+     "index": 106,
+     "stack": "S4",
+     "edit": "drop",
+     "why": "duplicate of box 105 (5th tray of S4, y ~575)"
+    },
+    {
+     "index": 107,
+     "stack": "S5",
+     "edit": "drop",
+     "why": "duplicate of box 95 (16th tray of S5, y ~602)"
+    },
+    {
+     "index": 108,
+     "stack": "S4",
+     "edit": "keep"
+    },
+    {
+     "index": 109,
+     "stack": "S4",
+     "edit": "keep"
+    },
+    {
+     "index": 110,
+     "stack": "S3",
+     "edit": "keep"
+    },
+    {
+     "index": 111,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 112,
+     "stack": "S10",
+     "edit": "keep"
+    },
+    {
+     "index": 113,
+     "stack": "S3",
+     "edit": "keep"
+    },
+    {
+     "index": 114,
+     "stack": "S3",
+     "edit": "keep"
+    },
+    {
+     "index": 115,
+     "stack": "S3",
+     "edit": "keep"
+    },
+    {
+     "index": 116,
+     "stack": "S10",
+     "edit": "keep"
+    }
+   ],
+   "missed": [
+    {
+     "stack": "S3",
+     "after_box": null,
+     "before_box": 114,
+     "count": 2,
+     "why": "top two rows of the back-left stack (y about 143 and 178) have no box"
+    },
+    {
+     "stack": "S3",
+     "after_box": 113,
+     "before_box": 115,
+     "count": 2,
+     "why": "rows at y about 290 and 315 between boxes 113 and 115 have no box"
+    },
+    {
+     "stack": "S3",
+     "after_box": 115,
+     "before_box": null,
+     "count": 2,
+     "why": "rows at y about 367 and 392 (the last partly hidden by S4's cover) have no box"
+    },
+    {
+     "stack": "S7",
+     "after_box": 52,
+     "before_box": null,
+     "count": 1,
+     "why": "bottom tray of S7 (y about 702) has no box"
+    },
+    {
+     "stack": "S9",
+     "after_box": null,
+     "before_box": 34,
+     "count": 1,
+     "why": "green plastic tray with eggs on top of S9 (above a pulp sheet) has no box; counted as a layer, see stack notes"
+    },
+    {
+     "stack": "S10",
+     "after_box": null,
+     "before_box": 116,
+     "count": 1,
+     "why": "top tray of S10 under the pulp cover (y about 545) has no box"
+    },
+    {
+     "stack": "S10",
+     "after_box": 116,
+     "before_box": 112,
+     "count": 1,
+     "why": "3rd tray of S10 (y about 590) between boxes 116 and 112 has no box"
+    },
+    {
+     "stack": "S10",
+     "after_box": 112,
+     "before_box": null,
+     "count": 1,
+     "why": "bottom tray of S10 (y about 635) has no box"
+    },
+    {
+     "stack": "S11",
+     "after_box": null,
+     "before_box": null,
+     "count": 14,
+     "why": "back-right stack seen as a sliver; none of its 14 visible rows has a box"
+    },
+    {
+     "stack": "S1",
+     "after_box": null,
+     "before_box": null,
+     "count": 15,
+     "why": "neighbour block stack with no boxes; count is a LOWER BOUND only (visible_layers null)"
+    },
+    {
+     "stack": "S2",
+     "after_box": null,
+     "before_box": null,
+     "count": 17,
+     "why": "neighbour block stack with no boxes; count is a LOWER BOUND only (visible_layers null; profile shows 18 visible rows, bottom hidden)"
+    }
+   ]
+  },
+  {
+   "case": "L-109",
+   "boxes": [
+    {
+     "index": 0,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 1,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 2,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 3,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 4,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 5,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 6,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 7,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 8,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 9,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 10,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 11,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 12,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 13,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 14,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 15,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 16,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 17,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 18,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 19,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 20,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 21,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 22,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 23,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 24,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 25,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 26,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 27,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 28,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 29,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 30,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 31,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 32,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 33,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 34,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 35,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 36,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 37,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 38,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 39,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 40,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 41,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 42,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 43,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 44,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 45,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 46,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 47,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 48,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 49,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 50,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 51,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 52,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 53,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 54,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 55,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 56,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 57,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 58,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 59,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 60,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 61,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 62,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 63,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 64,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 65,
+     "stack": "S5",
+     "edit": "drop",
+     "why": "duplicate of box 54 (10th tray of S5, y ~442)"
+    },
+    {
+     "index": 66,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 67,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 68,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 69,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 70,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 71,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 72,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 73,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 74,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 75,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 76,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 77,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 78,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 79,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 80,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 81,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 82,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 83,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 84,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 85,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 86,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 87,
+     "stack": "S9",
+     "edit": "keep"
+    },
+    {
+     "index": 88,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 89,
+     "stack": "S7",
+     "edit": "keep"
+    },
+    {
+     "index": 90,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 91,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 92,
+     "stack": "S4",
+     "edit": "keep"
+    },
+    {
+     "index": 93,
+     "stack": "S4",
+     "edit": "keep"
+    },
+    {
+     "index": 94,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 95,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 96,
+     "stack": "S4",
+     "edit": "keep"
+    },
+    {
+     "index": 97,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 98,
+     "stack": "S8",
+     "edit": "keep"
+    },
+    {
+     "index": 99,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 100,
+     "stack": "S4",
+     "edit": "keep"
+    },
+    {
+     "index": 101,
+     "stack": "S5",
+     "edit": "keep"
+    },
+    {
+     "index": 102,
+     "stack": "S5",
+     "edit": "drop",
+     "why": "duplicate of box 95 (16th tray of S5, y ~602)"
+    },
+    {
+     "index": 103,
+     "stack": "S4",
+     "edit": "keep"
+    },
+    {
+     "index": 104,
+     "stack": "S4",
+     "edit": "keep"
+    },
+    {
+     "index": 105,
+     "stack": "S4",
+     "edit": "keep"
+    },
+    {
+     "index": 106,
+     "stack": "S4",
+     "edit": "keep"
+    },
+    {
+     "index": 107,
+     "stack": "S4",
+     "edit": "keep"
+    },
+    {
+     "index": 108,
+     "stack": "S8",
+     "edit": "drop",
+     "why": "duplicate of box 63 (13th tray of S8, y ~527)"
+    },
+    {
+     "index": 109,
+     "stack": "S6",
+     "edit": "keep"
+    },
+    {
+     "index": 110,
+     "stack": "S6",
+     "edit": "drop",
+     "why": "duplicate of box 94 (18th tray of S6, y ~651)"
+    },
+    {
+     "index": 111,
+     "stack": "S3",
+     "edit": "keep"
+    },
+    {
+     "index": 112,
+     "stack": "S10",
+     "edit": "keep"
+    },
+    {
+     "index": 113,
+     "stack": "S3",
+     "edit": "keep"
+    },
+    {
+     "index": 114,
+     "stack": "S8",
+     "edit": "drop",
+     "why": "duplicate of box 83 (16th tray of S8, y ~605)"
+    },
+    {
+     "index": 115,
+     "stack": "S10",
+     "edit": "keep"
+    },
+    {
+     "index": 116,
+     "stack": "S3",
+     "edit": "keep"
+    },
+    {
+     "index": 117,
+     "stack": "S4",
+     "edit": "keep"
+    },
+    {
+     "index": 118,
+     "stack": "S3",
+     "edit": "keep"
+    },
+    {
+     "index": 119,
+     "stack": "S3",
+     "edit": "keep"
+    },
+    {
+     "index": 120,
+     "stack": "S7",
+     "edit": "drop",
+     "why": "duplicate of box 41 (9th tray of S7, y ~445)"
+    }
+   ],
+   "missed": [
+    {
+     "stack": "S3",
+     "after_box": null,
+     "before_box": 118,
+     "count": 1,
+     "why": "top row of the back-left stack (y about 143) has no box"
+    },
+    {
+     "stack": "S3",
+     "after_box": 119,
+     "before_box": 116,
+     "count": 2,
+     "why": "rows at y about 290 and 315 between boxes 119 and 116 have no box"
+    },
+    {
+     "stack": "S3",
+     "after_box": 116,
+     "before_box": null,
+     "count": 2,
+     "why": "rows at y about 367 and 392 (the last partly hidden by S4's cover) have no box"
+    },
+    {
+     "stack": "S7",
+     "after_box": 55,
+     "before_box": null,
+     "count": 1,
+     "why": "bottom tray of S7 (y about 702) has no box"
+    },
+    {
+     "stack": "S9",
+     "after_box": null,
+     "before_box": 35,
+     "count": 1,
+     "why": "green plastic tray with eggs on top of S9 (above a pulp sheet) has no box; counted as a layer, see stack notes"
+    },
+    {
+     "stack": "S10",
+     "after_box": null,
+     "before_box": 115,
+     "count": 1,
+     "why": "top tray of S10 under the pulp cover (y about 545) has no box"
+    },
+    {
+     "stack": "S10",
+     "after_box": 115,
+     "before_box": 112,
+     "count": 1,
+     "why": "3rd tray of S10 (y about 590) between boxes 115 and 112 has no box"
+    },
+    {
+     "stack": "S10",
+     "after_box": 112,
+     "before_box": null,
+     "count": 1,
+     "why": "bottom tray of S10 (y about 635) has no box"
+    },
+    {
+     "stack": "S11",
+     "after_box": null,
+     "before_box": null,
+     "count": 14,
+     "why": "back-right stack seen as a sliver; none of its 14 visible rows has a box"
+    },
+    {
+     "stack": "S1",
+     "after_box": null,
+     "before_box": null,
+     "count": 15,
+     "why": "neighbour block stack with no boxes; count is a LOWER BOUND only (visible_layers null)"
+    },
+    {
+     "stack": "S2",
+     "after_box": null,
+     "before_box": null,
+     "count": 17,
+     "why": "neighbour block stack with no boxes; count is a LOWER BOUND only (visible_layers null; profile shows 18 visible rows, bottom hidden)"
+    }
+   ]
+  }
+ ],
+ "self_check": "A script checked that every saved index appears exactly once in each set (img-36 0..116, L-109 0..120) and that kept boxes in each stack are spaced more than 12 px apart in y and run in order. No split_stacks or split_trays edits.\n\nPer stack, kept + missed = visible_layers:\n- img-36: S3 4+6=10; S4 10+0=10; S5 20+0=20 (75 and 107 dropped); S6 20=20; S7 18+1=19; S8 20=20; S9 20+1=21; S10 2+3=5; S11 0+14=14. All match.\n- L-109: S3 5+5=10; S4 10=10; S5 20=20 (65 and 102 dropped); S6 20=20 (110 dropped); S7 18+1=19 (120 dropped); S8 20=20 (108 and 114 dropped); S9 20+1=21; S10 2+3=5; S11 14=14. All match.\n- S1 and S2 (neighbour block) have visible_layers null, so the check cannot be applied. Their missed counts (15 and 17) are lower bounds equal to visible_layers_min.\n\nDisagreements between A and B, and how each was resolved:\n1. Ids of the two left stacks of the main block. A: S3 = back stack, S4 = short front stack. B: the reverse. The back stack's floor is estimated at x about 110 and the front stack's at 130, so I kept A's numbering. B's S3/S4 box lists map one-for-one onto A's S4/S3, so box assignments are identical after renaming.\n2. Back stack x_floor (A 100-200, B 120-250): set 110-235 (estimate, behind S4). Depth row 1 (both A and B gave 1). Its pitch ratio to S5 is 0.87, which points to one row back. B's \"possibly 2\" was not adopted.\n3. S1 top_visible (A true, B false): kept B. The stacks lean right going down, and the seam reaches the left frame edge at about y 200, so S1's top lies outside the frame. S1 x range widened to 0-70 at the floor. Depth row: A 2, B 1; kept A (2), because the block's pitch is about 16 px against about 27 px for the main block's back row. visible_layers null with min 15 (A and B agree).\n4. S2 (A: null, min 17, bottom hidden; B: 20, bottom visible). Own recount: the profile along the leaning stack shows 18 rows from 161 to 438. Below about y 430 the stack is behind S4's pulp cover, so the bottom is hidden. B's bottom rows probably belong to S1. Set null, min 17, bottom_visible false (kept A). Missed count 17 as a lower bound; B listed 20.\n5. B listed no missed entry for S1; A listed 15 as a lower bound. Kept A, flagged as a lower bound.\n6. S5 covers_on_top (A 1, B null): set null. At least one sheet sits directly on top, but more pulp above may belong to stacks behind (B's reading).\n7. S11 x_floor (A 1050-1150, B 1000-1140): set 1040-1150 (behind S10; estimate). S11 confidence: A low, B medium. Set medium, because my profile reproduced exactly 14 rows.\n8. S3 confidence (A medium, B medium) and S4 high: no conflict.\n\nAgreed stacks spot-checked by my own recount: S4 front-left 10 (3x crop, rim by rim); back stack S3 10 (3x crop plus profile); S7 19 (3x crops rim by rim; bottom tray at y about 702 confirmed unboxed); S9 20 orange (2x crops) plus the green egg tray; S10 5 (4x crop); S5, S6, S8 each 20 by profile (plus a feet peak at about 723 for S6, S7 and S8). All agree with A and B.\n\nRemaining judgement calls: S9's green plastic tray (holding eggs, sitting on a pulp sheet) is counted as a layer, so S9 = 21; if excluded, S9 = 20 and that missed entry goes away in both sets. Whether S10 and S11 belong to the main block is uncertain. Cover counts are null wherever nested pulp sheets could not be separated.\""
+}

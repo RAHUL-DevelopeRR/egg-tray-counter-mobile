@@ -1,0 +1,58 @@
+
+## img-30 (photo img-30); A accepted 78, A+sep accepted 78 (removed 0), B accepted 79; edits {"drop":2,"split_stacks":1,"split_trays":0,"missed":0}
+  stack role row | ref [V] | A (how) | A+sep | B (how) | C
+  S1 neighbour 1 | >=10 | - (no column) | - | - (no column) | -
+  S2 neighbour 1 | >=15 | - (no column) | - | - (no column) | -
+  S3 target 0 | 20 | 20 (merged with S4) | 20 | 20 (own column) | 20
+  S4 target 0 | 20 | 19 (own column) | 19 | 20 (own column) | 20
+  S5 target 0 | 20 | 20 (merged with (dropped)) | 20 | 20 (own column) | 20
+  S6 target 0 | 20 | 19 (own column) | 19 | 19 (own column) | 19
+  target sums: {"reviewed_visible_V":80,"A":78,"B":79,"C":79}  front row: {"reviewed_visible_V":80,"A":78,"B":79,"C":79}  label [U]: 80
+  positions: {"scored":4,"A":{"right":2,"wrong":2,"no_reading":0},"Asep":{"right":2,"wrong":2,"no_reading":0},"B":{"right":3,"wrong":1,"no_reading":0},"C":{"right":3,"wrong":1,"no_reading":0}}
+
+## L-80 (photo img-30); A accepted 79, A+sep accepted 79 (removed 0), B accepted 79; edits {"drop":2,"split_stacks":1,"split_trays":0,"missed":0}
+  stack role row | ref [V] | A (how) | A+sep | B (how) | C
+  S1 neighbour 1 | >=10 | - (no column) | - | - (no column) | -
+  S2 neighbour 1 | >=15 | - (no column) | - | - (no column) | -
+  S3 target 0 | 20 | 20 (merged with (dropped)) | 20 | 20 (own column) | 20
+  S4 target 0 | 20 | 20 (own column) | 20 | 20 (own column) | 20
+  S5 target 0 | 20 | 20 (own column) | 20 | 20 (own column) | 20
+  S6 target 0 | 20 | 19 (own column) | 19 | 19 (own column) | 19
+  target sums: {"reviewed_visible_V":80,"A":79,"B":79,"C":79}  front row: {"reviewed_visible_V":80,"A":79,"B":79,"C":79}  label [U]: 80
+  positions: {"scored":4,"A":{"right":3,"wrong":1,"no_reading":0},"Asep":{"right":3,"wrong":1,"no_reading":0},"B":{"right":3,"wrong":1,"no_reading":0},"C":{"right":3,"wrong":1,"no_reading":0}}
+
+## img-36 (photo img-36); A withheld_flagged 114, A+sep accepted 108 (removed 4), B withheld_flagged 127; edits {"drop":3,"split_stacks":0,"split_trays":0,"missed":57}
+  corrected boxes differ from the reviewed count: [{"stack":"S11","ref":14,"corrected_boxes":0}]
+  missed trays not placed (stack has no kept box): [{"stack":"S11","count":14},{"stack":"S1","count":15},{"stack":"S2","count":17}]
+  stack role row | ref [V] | A (how) | A+sep | B (how) | C
+  S1 neighbour 2 | >=15 | - (no column) | - | - (no column) | -
+  S2 neighbour 2 | >=17 | - (no column) | - | - (no column) | -
+  S3 target 1 | 10 | - (boxes inside column(s) owned by S4) | - | 22 (merged with S4) | 10
+  S4 target 0 | 10 | 16 (merged with S3+(dropped)) | 10 | - (boxes inside column(s) owned by S3) | 10
+  S5 target 0 | 20 | 20 (merged with (dropped)) | 20 | 20 (own column) | 20
+  S6 target 0 | 20 | 20 (own column) | 20 | 20 (own column) | 20
+  S7 target 0 | 19 | 18 (own column) | 18 | 19 (own column) | 19
+  S8 target 0 | 20 | 20 (own column) | 20 | 20 (own column) | 20
+  S9 target 0 | 21 | 20 (own column) | 20 | 21 (own column) | 21
+  S10 target 1 | 5 | - (no column) | - | 5 (own column) | 5
+  S11 target 2 | 14 | - (no column) | - | - (no column) | -
+  target sums: {"reviewed_visible_V":139,"A":null,"B":null,"C":null}  front row: {"reviewed_visible_V":110,"A":114,"B":null,"C":110}  label [U]: 109
+  positions: {"scored":9,"A":{"right":3,"wrong":3,"no_reading":3},"Asep":{"right":4,"wrong":2,"no_reading":3},"B":{"right":6,"wrong":1,"no_reading":2},"C":{"right":8,"wrong":0,"no_reading":1}}
+
+## L-109 (photo img-36); A withheld_flagged 115, A+sep accepted 108 (removed 5), B withheld_flagged 127; edits {"drop":6,"split_stacks":0,"split_trays":0,"missed":56}
+  corrected boxes differ from the reviewed count: [{"stack":"S11","ref":14,"corrected_boxes":0}]
+  missed trays not placed (stack has no kept box): [{"stack":"S11","count":14},{"stack":"S1","count":15},{"stack":"S2","count":17}]
+  stack role row | ref [V] | A (how) | A+sep | B (how) | C
+  S1 neighbour 2 | >=15 | - (no column) | - | - (no column) | -
+  S2 neighbour 2 | >=17 | - (no column) | - | - (no column) | -
+  S3 target 1 | 10 | - (boxes inside column(s) owned by S4) | - | 22 (merged with S4) | 10
+  S4 target 0 | 10 | 17 (merged with S3) | 10 | - (boxes inside column(s) owned by S3) | 10
+  S5 target 0 | 20 | 20 (merged with (dropped)) | 20 | 20 (own column) | 20
+  S6 target 0 | 20 | 20 (merged with (dropped)) | 20 | 20 (own column) | 20
+  S7 target 0 | 19 | 18 (merged with (dropped)) | 18 | 19 (own column) | 19
+  S8 target 0 | 20 | 20 (merged with (dropped)) | 20 | 20 (own column) | 20
+  S9 target 0 | 21 | 20 (own column) | 20 | 21 (own column) | 21
+  S10 target 1 | 5 | - (no column) | - | 5 (own column) | 5
+  S11 target 2 | 14 | - (no column) | - | - (no column) | -
+  target sums: {"reviewed_visible_V":139,"A":null,"B":null,"C":null}  front row: {"reviewed_visible_V":110,"A":115,"B":null,"C":110}  label [U]: 109
+  positions: {"scored":9,"A":{"right":3,"wrong":3,"no_reading":3},"Asep":{"right":4,"wrong":2,"no_reading":3},"B":{"right":6,"wrong":1,"no_reading":2},"C":{"right":8,"wrong":0,"no_reading":1}}

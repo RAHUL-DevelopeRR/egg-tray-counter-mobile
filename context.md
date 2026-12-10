@@ -1,3 +1,9 @@
+> 2026-12-08: For scan e11ea3e8, the user identifies three visible rear tray layers above the short stack in the STRAIGHT photo. Four yellow outlines are raw detections. Treat three as a user-reviewed visible-region count, separate from the full rear-stack height and the block inventory.
+>
+> 2026-12-08: Field visits are infrequent. Prioritize development and regression testing on archived scans and labelled photos between visits. Reserve physical block verification for farm access. The October separator proposal remains a diagnostic; the new offline comparison recovered the 12-layer front reading but introduced two wrong synthetic releases. The app can now take a skipped size before upload with the same photos (local source). See reports/ownership-check-20261207/README.md.
+>
+> 2026-12-07: The user reports the field checks were already done and asks for failure attribution before deciding on Roboflow retraining. Use the existing captures and recorded count references first. Five guided-camera jobs from 20 Nov were recovered and replayed, including the 3×3 scan e11ea3e8. The old scan-ID blocker is resolved for these five. The 3×3 job had no size declaration, an empty 1×1 elevated annotation and a short front stack aligned with a stack behind. A controlled offline input change produced a grid and another changed the front row from 15/15/16 to 15/15/12, with the total still withheld. A linked independent physical tally for this job remains unidentified. Retraining is a recommendation for comparison, not an approved run. See reports/nov20-field-replay-20261207/README.md.
+>
 > 2026-12-04 (latest): **The lost Worker 0.7.1 to 0.7.3 is back in git** (rebuilt from the staging bundles, byte-identical).
 > - **User approval, 4 Dec:** "Yes, do both", to "Commit the recovered 0.7.1–0.7.3 source to rollout/0.4.12-staging, then
 >   test today's guard on top?". Committed as `7dd24a2`, `c3bae2e`, `63331ce`, and pushed to
@@ -955,4 +961,6 @@ no exact-count or 100-percent accuracy claim is supported.
 > reports/aws-vision-check-20261005/. Hosting does not certify tray identity,
 > egg occupancy, or exact warehouse inventory. Keep production V2 separate
 > until a physically recounted, scene-held-out acceptance test passes.
+>
+> 2026-12-08: The operator wants the visible stacks at their physical positions before the total. The example with heights 4 and 8 should show two stacks. In this depth-face example we tested 4 at the front and 8 at the back. Twelve trays is the sum, with capacity for 360 eggs when every tray is full. This is an illustrative layout, separate from the November field reference.
 >

@@ -1,0 +1,29 @@
+# 1. Every count of each stack (visible tray layers; [V] AI or human visual, never physical)
+
+## img-30
+- S3: this review 20 | 31 Oct consensus (3 AI counters): 20 | 1 Nov counter 1 (lean counter 1, rims + parity (Fable 5.1)): 20
+- S4: this review 20 | 31 Oct consensus (3 AI counters): 20 | 1 Nov counter 1 (lean counter 1, rims + parity (Fable 5.1)): 20
+- S5: this review 20 | 31 Oct consensus (3 AI counters): 20 | 1 Nov counter 1 (lean counter 1, rims + parity (Fable 5.1)): 20
+- S6: this review 20 | 31 Oct consensus (3 AI counters): 20 | 1 Nov counter 1 (lean counter 1, rims + parity (Fable 5.1)): 19
+
+## img-36
+- S4: this review 10 | 31 Oct consensus (3 AI counters): 10 | 1 Nov counter 1 (lean counter 1, rims + parity (Fable 5.1)): 9 | 1 Nov counter 2 (lean counter 2, pitch + parity (Opus 5.5)): 10
+- S3: this review 10 | 31 Oct consensus (3 AI counters): 20 (full) | 1 Nov counter 1 (lean counter 1, rims + parity (Fable 5.1)): 9
+- S5: this review 20 | 31 Oct consensus (3 AI counters): 20 | 1 Nov counter 1 (lean counter 1, rims + parity (Fable 5.1)): 19 | 1 Nov counter 2 (lean counter 2, pitch + parity (Opus 5.5)): 20
+- S6: this review 20 | 31 Oct consensus (3 AI counters): 20 | 1 Nov counter 1 (lean counter 1, rims + parity (Fable 5.1)): 19 | 1 Nov counter 2 (lean counter 2, pitch + parity (Opus 5.5)): 20
+- S7: this review 19 | 31 Oct consensus (3 AI counters): 19 | 1 Nov counter 1 (lean counter 1, rims + parity (Fable 5.1)): 18 | 1 Nov counter 2 (lean counter 2, pitch + parity (Opus 5.5)): 19
+- S8: this review 20 | 31 Oct consensus (3 AI counters): 20 | 1 Nov counter 1 (lean counter 1, rims + parity (Fable 5.1)): 19 | 1 Nov counter 2 (lean counter 2, pitch + parity (Opus 5.5)): 20
+- S9: this review 21 | 31 Oct consensus (3 AI counters): 21 | 1 Nov counter 1 (lean counter 1, rims + parity (Fable 5.1)): 20 | 1 Nov counter 2 (lean counter 2, pitch + parity (Opus 5.5)): 21
+- S10: this review 5 | 31 Oct consensus (3 AI counters): 5 | 1 Nov counter 1 (lean counter 1, rims + parity (Fable 5.1)): 5 | 1 Nov counter 2 (lean counter 2, pitch + parity (Opus 5.5)): 5
+- S11: this review 14 | 31 Oct consensus (3 AI counters): 20 (full) | 1 Nov counter 2 (lean counter 2, pitch + parity (Opus 5.5)): 13 (estimate)
+
+# 2. Agreement of this review with the earlier counts (stacks where the earlier count is of the visible part)
+
+- 31 Oct consensus (3 AI counters): 11 of 11 equal
+- 1 Nov counter 1 (lean counter 1, rims + parity (Fable 5.1)): 4 of 12 equal; differ: img-30 S6 19 vs 20, img-36 S4 9 vs 10, img-36 S3 9 vs 10, img-36 S5 19 vs 20, img-36 S6 19 vs 20, img-36 S7 18 vs 19, img-36 S8 19 vs 20, img-36 S9 20 vs 21
+- 1 Nov counter 2 (lean counter 2, pitch + parity (Opus 5.5)): 7 of 7 equal
+
+# 3. Human tallies
+
+None yet. Open reports/stack-review-20261208/manual-check/index.html, count, export, and put the file in
+reports/stack-review-20261208/manual-check/results/. Then run this script again.

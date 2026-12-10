@@ -1,0 +1,1746 @@
+{
+ "listing": {
+  "scan_id": "8fcac5ce-a6f4-4dcf-bb2f-c6c98dfb35ff",
+  "first_upload": "2026-12-08T13:59:08.684Z",
+  "views": [
+   "left",
+   "right",
+   "straight"
+  ],
+  "photos": 3,
+  "objects": 6,
+  "declaration": false,
+  "manual_count": false,
+  "stored_answer": true,
+  "answer_source": "job",
+  "device_id": "3f93ecc9-d808-4b8c-bc55-5ba8f140276d",
+  "job": {
+   "status": "done",
+   "owner": "3f93ecc9-d808-4b8c-bc55-5ba8f140276d",
+   "pipeline_version": "worker-0.7.3",
+   "created_at": "2026-12-08T13:59:07.987Z"
+  }
+ },
+ "result": {
+  "scan_id": "8fcac5ce-a6f4-4dcf-bb2f-c6c98dfb35ff",
+  "status": "rescan_required",
+  "accepted": false,
+  "result_status": "needs_view",
+  "physical_stack_count": null,
+  "total_trays": null,
+  "total_eggs": null,
+  "eggs_per_tray": 30,
+  "cell_ids": {},
+  "model": {
+   "provider": "roboflow_serverless",
+   "model_id": "projec-mutta/2"
+  },
+  "processing": {
+   "mode": "model_spatial_v1",
+   "latency_ms": 5904,
+   "model_version": "projec-mutta/2",
+   "timings_ms": {
+    "total": 5904
+   }
+  },
+  "views": {
+   "left": {
+    "quality": 0,
+    "accepted": false,
+    "reason": "Model detections are available. Physical stack matching and egg occupancy remain unresolved; these per-photo counts are not a verified inventory total.",
+    "detections": [
+     {
+      "class": "egg_tray",
+      "confidence": 0.703345775604248,
+      "x": 100,
+      "y": 775.5,
+      "width": 130,
+      "height": 35
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6636689305305481,
+      "x": 248,
+      "y": 786.5,
+      "width": 122,
+      "height": 35
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6477982401847839,
+      "x": 96.5,
+      "y": 823,
+      "width": 131,
+      "height": 30
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6325027346611023,
+      "x": 86.5,
+      "y": 982,
+      "width": 133,
+      "height": 32
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6197014451026917,
+      "x": 245,
+      "y": 823.5,
+      "width": 126,
+      "height": 33
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6132366061210632,
+      "x": 91,
+      "y": 898,
+      "width": 138,
+      "height": 32
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6011253595352173,
+      "x": 89,
+      "y": 945,
+      "width": 134,
+      "height": 34
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5879430770874023,
+      "x": 235.5,
+      "y": 1019.5,
+      "width": 119,
+      "height": 31
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5832033753395081,
+      "x": 241.5,
+      "y": 897,
+      "width": 123,
+      "height": 32
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5794004201889038,
+      "x": 81.5,
+      "y": 1177,
+      "width": 125,
+      "height": 34
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5774953961372375,
+      "x": 237.5,
+      "y": 965.5,
+      "width": 117,
+      "height": 29
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5736784338951111,
+      "x": 242.5,
+      "y": 866,
+      "width": 125,
+      "height": 28
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5698526501655579,
+      "x": 220.5,
+      "y": 1220.5,
+      "width": 117,
+      "height": 45
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5688949227333069,
+      "x": 85,
+      "y": 1034,
+      "width": 134,
+      "height": 34
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5573635101318359,
+      "x": 92,
+      "y": 862.5,
+      "width": 140,
+      "height": 33
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5496405959129333,
+      "x": 78.5,
+      "y": 1234,
+      "width": 127,
+      "height": 46
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5467381477355957,
+      "x": 297,
+      "y": 1461.5,
+      "width": 242,
+      "height": 191
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.532181978225708,
+      "x": 84,
+      "y": 1101.5,
+      "width": 126,
+      "height": 31
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5273165106773376,
+      "x": 230,
+      "y": 1068.5,
+      "width": 122,
+      "height": 33
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5273165106773376,
+      "x": 82,
+      "y": 1145,
+      "width": 124,
+      "height": 30
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5126925706863403,
+      "x": 79,
+      "y": 1220.5,
+      "width": 124,
+      "height": 35
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5058591365814209,
+      "x": 536.5,
+      "y": 804.5,
+      "width": 111,
+      "height": 29
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.49218809604644775,
+      "x": 529,
+      "y": 896,
+      "width": 116,
+      "height": 30
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.4912118911743164,
+      "x": 240,
+      "y": 939.5,
+      "width": 122,
+      "height": 33
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.47268348932266235,
+      "x": 223,
+      "y": 1170.5,
+      "width": 112,
+      "height": 33
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.47268348932266235,
+      "x": 512,
+      "y": 954.5,
+      "width": 108,
+      "height": 35
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.46101677417755127,
+      "x": 533.5,
+      "y": 845.5,
+      "width": 115,
+      "height": 31
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.45423004031181335,
+      "x": 503,
+      "y": 1061,
+      "width": 102,
+      "height": 44
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.4445647597312927,
+      "x": 226.5,
+      "y": 1111,
+      "width": 121,
+      "height": 32
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.44263648986816406,
+      "x": 665,
+      "y": 1024.5,
+      "width": 70,
+      "height": 39
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.42250463366508484,
+      "x": 251.5,
+      "y": 773.5,
+      "width": 121,
+      "height": 27
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.40827676653862,
+      "x": 508,
+      "y": 1010.5,
+      "width": 102,
+      "height": 35
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.37662312388420105,
+      "x": 529,
+      "y": 858,
+      "width": 110,
+      "height": 28
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.3729618787765503,
+      "x": 652.5,
+      "y": 897,
+      "width": 81,
+      "height": 28
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.36840569972991943,
+      "x": 542,
+      "y": 782,
+      "width": 116,
+      "height": 32
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.3638729155063629,
+      "x": 649.5,
+      "y": 1068,
+      "width": 107,
+      "height": 40
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.3602639436721802,
+      "x": 657.5,
+      "y": 858.5,
+      "width": 79,
+      "height": 27
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.3593641221523285,
+      "x": 663,
+      "y": 822.5,
+      "width": 80,
+      "height": 27
+     }
+    ],
+    "detector_mean_confidence": 0.514327485310404,
+    "stack_columns": [
+     {
+      "column": 1,
+      "model_boxes": 12,
+      "span_count": 12,
+      "walk_count": 10,
+      "walk_filled": 0,
+      "walk_unresolved_gaps": 0,
+      "perspective_gradient": 0.585,
+      "pitch_px": 43.5,
+      "box_height_px": 33.5,
+      "duplicate_boxes": 1,
+      "x_min": 15,
+      "x_max": 165,
+      "y_first": 775.5,
+      "y_last": 1234,
+      "doubts": [],
+      "top_box_scale": 1.04,
+      "walk_filled_beside_tall": 0,
+      "box_levels": 11,
+      "weak_levels": 0
+     },
+     {
+      "column": 2,
+      "model_boxes": 13,
+      "span_count": 17,
+      "walk_count": 12,
+      "walk_filled": 1,
+      "walk_unresolved_gaps": 1,
+      "perspective_gradient": 0.85,
+      "pitch_px": 42.5,
+      "box_height_px": 33,
+      "duplicate_boxes": 1,
+      "x_min": 162,
+      "x_max": 418,
+      "y_first": 773.5,
+      "y_last": 1461.5,
+      "doubts": [
+       "box_over_two_stacks",
+       "box_over_two_trays"
+      ],
+      "top_box_scale": 1.06,
+      "walk_filled_beside_tall": 0,
+      "box_levels": 11,
+      "weak_levels": 1
+     },
+     {
+      "column": 3,
+      "model_boxes": 8,
+      "span_count": 7,
+      "walk_count": 6,
+      "walk_filled": 0,
+      "walk_unresolved_gaps": 0,
+      "perspective_gradient": null,
+      "pitch_px": 45.75,
+      "box_height_px": 31.5,
+      "duplicate_boxes": 1,
+      "x_min": 452,
+      "x_max": 600,
+      "y_first": 782,
+      "y_last": 1061,
+      "doubts": [
+       "column_edge_step"
+      ],
+      "top_box_scale": 1.02,
+      "walk_filled_beside_tall": 0,
+      "box_levels": 6,
+      "weak_levels": 1
+     },
+     {
+      "column": 4,
+      "model_boxes": 5,
+      "span_count": 7,
+      "walk_count": 7,
+      "walk_filled": 2,
+      "walk_unresolved_gaps": 0,
+      "perspective_gradient": 0.866,
+      "pitch_px": 41,
+      "box_height_px": 28,
+      "duplicate_boxes": 0,
+      "x_min": 596,
+      "x_max": 703,
+      "y_first": 822.5,
+      "y_last": 1068,
+      "doubts": [
+       "weak_boxes"
+      ],
+      "top_box_scale": 1,
+      "walk_filled_beside_tall": 0,
+      "box_levels": 5,
+      "weak_levels": 5
+     }
+    ],
+    "stray_groups": [],
+    "capture_source": "uploaded_photo",
+    "trusted": false,
+    "duplicate_of": null,
+    "image": {
+     "width": 725,
+     "height": 1600
+    }
+   },
+   "right": {
+    "quality": 0,
+    "accepted": false,
+    "reason": "Model detections are available. Physical stack matching and egg occupancy remain unresolved; these per-photo counts are not a verified inventory total.",
+    "detections": [
+     {
+      "class": "egg_tray",
+      "confidence": 0.7704647779464722,
+      "x": 812.5,
+      "y": 763.5,
+      "width": 247,
+      "height": 147
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.7439128756523132,
+      "x": 624.5,
+      "y": 701,
+      "width": 215,
+      "height": 130
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.7000752091407776,
+      "x": 495.5,
+      "y": 1201.5,
+      "width": 219,
+      "height": 195
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6766199469566345,
+      "x": 520,
+      "y": 1224,
+      "width": 164,
+      "height": 124
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6697448492050171,
+      "x": 479.5,
+      "y": 646.5,
+      "width": 209,
+      "height": 107
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6592954993247986,
+      "x": 719,
+      "y": 1166.5,
+      "width": 122,
+      "height": 71
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6379335522651672,
+      "x": 744.5,
+      "y": 961,
+      "width": 163,
+      "height": 72
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6169357895851135,
+      "x": 581.5,
+      "y": 797.5,
+      "width": 123,
+      "height": 59
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6113819479942322,
+      "x": 735,
+      "y": 1073,
+      "width": 146,
+      "height": 68
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6001883149147034,
+      "x": 727.5,
+      "y": 1118,
+      "width": 139,
+      "height": 72
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5717666149139404,
+      "x": 750,
+      "y": 912,
+      "width": 166,
+      "height": 76
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5698526501655579,
+      "x": 579.5,
+      "y": 859.5,
+      "width": 109,
+      "height": 59
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.562176525592804,
+      "x": 341.5,
+      "y": 713.5,
+      "width": 231,
+      "height": 125
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5467381477355957,
+      "x": 570.5,
+      "y": 1078,
+      "width": 113,
+      "height": 70
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.543832540512085,
+      "x": 579.5,
+      "y": 917,
+      "width": 113,
+      "height": 64
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5234203934669495,
+      "x": 762.5,
+      "y": 837.5,
+      "width": 163,
+      "height": 69
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.4941408932209015,
+      "x": 413,
+      "y": 923.5,
+      "width": 118,
+      "height": 69
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.4639299511909485,
+      "x": 742,
+      "y": 1000,
+      "width": 156,
+      "height": 76
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.44167301058769226,
+      "x": 571,
+      "y": 986.5,
+      "width": 116,
+      "height": 69
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.4368622601032257,
+      "x": 739,
+      "y": 1039.5,
+      "width": 152,
+      "height": 71
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.4359014928340912,
+      "x": 574.5,
+      "y": 960.5,
+      "width": 111,
+      "height": 67
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.41584742069244385,
+      "x": 572,
+      "y": 1038.5,
+      "width": 110,
+      "height": 67
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.3593641221523285,
+      "x": 572,
+      "y": 1101.5,
+      "width": 108,
+      "height": 77
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.3508661091327667,
+      "x": 414,
+      "y": 861.5,
+      "width": 112,
+      "height": 61
+     }
+    ],
+    "detector_mean_confidence": 0.5584552039702734,
+    "stack_columns": [
+     {
+      "column": 1,
+      "model_boxes": 3,
+      "span_count": 3,
+      "walk_count": 2,
+      "walk_filled": 0,
+      "walk_unresolved_gaps": 0,
+      "perspective_gradient": null,
+      "pitch_px": 105,
+      "box_height_px": 69,
+      "duplicate_boxes": 0,
+      "x_min": 226,
+      "x_max": 472,
+      "y_first": 713.5,
+      "y_last": 923.5,
+      "doubts": [
+       "box_over_two_stacks",
+       "box_over_two_trays",
+       "pitch_differs"
+      ],
+      "top_box_scale": 1.81,
+      "walk_filled_beside_tall": 0,
+      "box_levels": 2,
+      "weak_levels": 0
+     },
+     {
+      "column": 2,
+      "model_boxes": 12,
+      "span_count": 11,
+      "walk_count": 12,
+      "walk_filled": 3,
+      "walk_unresolved_gaps": 0,
+      "perspective_gradient": 1.172,
+      "pitch_px": 56,
+      "box_height_px": 69.5,
+      "duplicate_boxes": 3,
+      "x_min": 375,
+      "x_max": 732,
+      "y_first": 646.5,
+      "y_last": 1224,
+      "doubts": [
+       "box_over_two_stacks",
+       "box_over_two_trays",
+       "boxes_between_layers",
+       "weak_boxes"
+      ],
+      "top_box_scale": 1.87,
+      "walk_filled_beside_tall": 3,
+      "box_levels": 9,
+      "weak_levels": 2
+     },
+     {
+      "column": 3,
+      "model_boxes": 9,
+      "span_count": 9,
+      "walk_count": 11,
+      "walk_filled": 2,
+      "walk_unresolved_gaps": 0,
+      "perspective_gradient": 0.822,
+      "pitch_px": 48.5,
+      "box_height_px": 72,
+      "duplicate_boxes": 1,
+      "x_min": 658,
+      "x_max": 936,
+      "y_first": 763.5,
+      "y_last": 1166.5,
+      "doubts": [
+       "box_over_two_stacks",
+       "box_over_two_trays"
+      ],
+      "top_box_scale": 2.04,
+      "walk_filled_beside_tall": 1,
+      "box_levels": 9,
+      "weak_levels": 1
+     }
+    ],
+    "stray_groups": [],
+    "capture_source": "uploaded_photo",
+    "trusted": false,
+    "duplicate_of": null,
+    "image": {
+     "width": 1200,
+     "height": 1600
+    }
+   },
+   "straight": {
+    "quality": 0,
+    "accepted": false,
+    "reason": "Model detections are available. Physical stack matching and egg occupancy remain unresolved; these per-photo counts are not a verified inventory total.",
+    "detections": [
+     {
+      "class": "egg_tray",
+      "confidence": 0.7943849563598633,
+      "x": 628,
+      "y": 793,
+      "width": 234,
+      "height": 114
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.7839884757995605,
+      "x": 867,
+      "y": 744,
+      "width": 180,
+      "height": 116
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.7745833992958069,
+      "x": 1081,
+      "y": 766,
+      "width": 218,
+      "height": 116
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.729519784450531,
+      "x": 611,
+      "y": 869,
+      "width": 202,
+      "height": 56
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.7264255881309509,
+      "x": 669.5,
+      "y": 703.5,
+      "width": 169,
+      "height": 77
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.7256486415863037,
+      "x": 589.5,
+      "y": 1238,
+      "width": 171,
+      "height": 52
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.7057850360870361,
+      "x": 1074,
+      "y": 840.5,
+      "width": 200,
+      "height": 51
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.7049732804298401,
+      "x": 842.5,
+      "y": 900,
+      "width": 173,
+      "height": 40
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6934729218482971,
+      "x": 298.5,
+      "y": 794,
+      "width": 147,
+      "height": 42
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6934729218482971,
+      "x": 858,
+      "y": 837.5,
+      "width": 180,
+      "height": 51
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6934729218482971,
+      "x": 1063,
+      "y": 901.5,
+      "width": 192,
+      "height": 41
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.685949444770813,
+      "x": 302,
+      "y": 859,
+      "width": 140,
+      "height": 36
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6851073503494263,
+      "x": 303.5,
+      "y": 916,
+      "width": 139,
+      "height": 42
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6817267537117004,
+      "x": 608.5,
+      "y": 940,
+      "width": 201,
+      "height": 46
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6800292134284973,
+      "x": 123,
+      "y": 763,
+      "width": 138,
+      "height": 38
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6749081611633301,
+      "x": 1029,
+      "y": 1024.5,
+      "width": 176,
+      "height": 39
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6706082820892334,
+      "x": 603,
+      "y": 1007.5,
+      "width": 202,
+      "height": 47
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.66888028383255,
+      "x": 587.5,
+      "y": 1183.5,
+      "width": 173,
+      "height": 41
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.666279673576355,
+      "x": 597,
+      "y": 1072,
+      "width": 196,
+      "height": 48
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6645402908325195,
+      "x": 823,
+      "y": 1014,
+      "width": 164,
+      "height": 40
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6592954993247986,
+      "x": 129.5,
+      "y": 820,
+      "width": 135,
+      "height": 34
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6548947095870972,
+      "x": 861.5,
+      "y": 1310.5,
+      "width": 103,
+      "height": 65
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6522414088249207,
+      "x": 309.5,
+      "y": 1021.5,
+      "width": 139,
+      "height": 33
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6477982401847839,
+      "x": 803,
+      "y": 1161,
+      "width": 148,
+      "height": 56
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6433292627334595,
+      "x": 596,
+      "y": 1127,
+      "width": 182,
+      "height": 44
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.642432451248169,
+      "x": 813.5,
+      "y": 1068.5,
+      "width": 163,
+      "height": 43
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.637030839920044,
+      "x": 1045.5,
+      "y": 959.5,
+      "width": 181,
+      "height": 43
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6306849718093872,
+      "x": 307.5,
+      "y": 967,
+      "width": 135,
+      "height": 36
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6279512047767639,
+      "x": 812,
+      "y": 1286.5,
+      "width": 206,
+      "height": 219
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6252092719078064,
+      "x": 832,
+      "y": 965,
+      "width": 176,
+      "height": 48
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6242935061454773,
+      "x": 311.5,
+      "y": 1070,
+      "width": 135,
+      "height": 34
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.622459352016449,
+      "x": 992.5,
+      "y": 1180,
+      "width": 155,
+      "height": 46
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.621540904045105,
+      "x": 608,
+      "y": 967,
+      "width": 202,
+      "height": 48
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.621540904045105,
+      "x": 1000.5,
+      "y": 1124,
+      "width": 165,
+      "height": 44
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6150878667831421,
+      "x": 839,
+      "y": 936.5,
+      "width": 176,
+      "height": 41
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6076632142066956,
+      "x": 149.5,
+      "y": 984,
+      "width": 123,
+      "height": 32
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6029970645904541,
+      "x": 146,
+      "y": 934,
+      "width": 128,
+      "height": 34
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.6029970645904541,
+      "x": 806,
+      "y": 1124,
+      "width": 154,
+      "height": 48
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5954925417900085,
+      "x": 611,
+      "y": 902.5,
+      "width": 202,
+      "height": 49
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5917232036590576,
+      "x": 597,
+      "y": 1100.5,
+      "width": 186,
+      "height": 43
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5794004201889038,
+      "x": 179,
+      "y": 1205.5,
+      "width": 120,
+      "height": 43
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5679365992546082,
+      "x": 316.5,
+      "y": 1119,
+      "width": 129,
+      "height": 38
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5640984773635864,
+      "x": 173.5,
+      "y": 1160.5,
+      "width": 119,
+      "height": 35
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.561214804649353,
+      "x": 319,
+      "y": 1241.5,
+      "width": 106,
+      "height": 47
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5573635101318359,
+      "x": 152,
+      "y": 1029,
+      "width": 118,
+      "height": 34
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5496405959129333,
+      "x": 1010.5,
+      "y": 1075.5,
+      "width": 169,
+      "height": 47
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5467381477355957,
+      "x": 134,
+      "y": 847,
+      "width": 140,
+      "height": 32
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5399537086486816,
+      "x": 139,
+      "y": 886,
+      "width": 132,
+      "height": 38
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5380124449729919,
+      "x": 136.5,
+      "y": 872,
+      "width": 137,
+      "height": 36
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5370413661003113,
+      "x": 125.5,
+      "y": 788.5,
+      "width": 133,
+      "height": 39
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5214711427688599,
+      "x": 319.5,
+      "y": 1157.5,
+      "width": 123,
+      "height": 37
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.5029296278953552,
+      "x": 301.5,
+      "y": 826,
+      "width": 141,
+      "height": 40
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.501953125,
+      "x": 164.5,
+      "y": 1119,
+      "width": 117,
+      "height": 36
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.4970703423023224,
+      "x": 70,
+      "y": 1558.5,
+      "width": 140,
+      "height": 81
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.4970703423023224,
+      "x": 320,
+      "y": 1198.5,
+      "width": 116,
+      "height": 35
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.43878522515296936,
+      "x": 141,
+      "y": 909,
+      "width": 130,
+      "height": 34
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.4359014928340912,
+      "x": 154.5,
+      "y": 1069.5,
+      "width": 111,
+      "height": 35
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.42250463366508484,
+      "x": 158.5,
+      "y": 1083.5,
+      "width": 117,
+      "height": 37
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.4007493853569031,
+      "x": 1056.5,
+      "y": 932,
+      "width": 181,
+      "height": 36
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.37250518798828125,
+      "x": 818.5,
+      "y": 1043.5,
+      "width": 167,
+      "height": 41
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.36296918988227844,
+      "x": 1058.5,
+      "y": 935.5,
+      "width": 177,
+      "height": 37
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.36251771450042725,
+      "x": 1019.5,
+      "y": 1062.5,
+      "width": 171,
+      "height": 45
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.35220175981521606,
+      "x": 806.5,
+      "y": 1369,
+      "width": 173,
+      "height": 54
+     },
+     {
+      "class": "egg_tray",
+      "confidence": 0.35042136907577515,
+      "x": 991,
+      "y": 1190.5,
+      "width": 158,
+      "height": 57
+     }
+    ],
+    "detector_mean_confidence": 0.5967323668301105,
+    "stack_columns": [
+     {
+      "column": 1,
+      "model_boxes": 16,
+      "span_count": 23,
+      "walk_count": 21,
+      "walk_filled": 6,
+      "walk_unresolved_gaps": 1,
+      "perspective_gradient": 1.265,
+      "pitch_px": 35.5,
+      "box_height_px": 35.5,
+      "duplicate_boxes": 2,
+      "x_min": 0,
+      "x_max": 239,
+      "y_first": 763,
+      "y_last": 1558.5,
+      "doubts": [
+       "box_over_two_trays",
+       "weak_boxes",
+       "end_at_frame_edge",
+       "cut_at_frame_side"
+      ],
+      "top_box_scale": 1.1,
+      "walk_filled_beside_tall": 0,
+      "box_levels": 14,
+      "weak_levels": 2
+     },
+     {
+      "column": 2,
+      "model_boxes": 11,
+      "span_count": 11,
+      "walk_count": 16,
+      "walk_filled": 5,
+      "walk_unresolved_gaps": 0,
+      "perspective_gradient": 0.74,
+      "pitch_px": 45.75,
+      "box_height_px": 37,
+      "duplicate_boxes": 0,
+      "x_min": 225,
+      "x_max": 381,
+      "y_first": 794,
+      "y_last": 1241.5,
+      "doubts": [],
+      "top_box_scale": 1.14,
+      "walk_filled_beside_tall": 0,
+      "box_levels": 11,
+      "weak_levels": 0
+     },
+     {
+      "column": 3,
+      "model_boxes": 12,
+      "span_count": 14,
+      "walk_count": 17,
+      "walk_filled": 5,
+      "walk_unresolved_gaps": 0,
+      "perspective_gradient": 1.394,
+      "pitch_px": 40.5,
+      "box_height_px": 48,
+      "duplicate_boxes": 0,
+      "x_min": 499,
+      "x_max": 754,
+      "y_first": 703.5,
+      "y_last": 1238,
+      "doubts": [
+       "box_over_two_trays"
+      ],
+      "top_box_scale": 2.38,
+      "walk_filled_beside_tall": 2,
+      "box_levels": 12,
+      "weak_levels": 0
+     },
+     {
+      "column": 4,
+      "model_boxes": 13,
+      "span_count": 14,
+      "walk_count": 16,
+      "walk_filled": 6,
+      "walk_unresolved_gaps": 0,
+      "perspective_gradient": 1.118,
+      "pitch_px": 49,
+      "box_height_px": 48,
+      "duplicate_boxes": 1,
+      "x_min": 709,
+      "x_max": 957,
+      "y_first": 744,
+      "y_last": 1369,
+      "doubts": [
+       "box_over_two_trays",
+       "boxes_between_layers"
+      ],
+      "top_box_scale": 2.42,
+      "walk_filled_beside_tall": 4,
+      "box_levels": 10,
+      "weak_levels": 1
+     },
+     {
+      "column": 5,
+      "model_boxes": 12,
+      "span_count": 9,
+      "walk_count": 8,
+      "walk_filled": 0,
+      "walk_unresolved_gaps": 0,
+      "perspective_gradient": 1.297,
+      "pitch_px": 52.25,
+      "box_height_px": 44.5,
+      "duplicate_boxes": 3,
+      "x_min": 912,
+      "x_max": 1190,
+      "y_first": 766,
+      "y_last": 1190.5,
+      "doubts": [
+       "box_over_two_trays",
+       "boxes_between_layers"
+      ],
+      "top_box_scale": 2.61,
+      "walk_filled_beside_tall": 0,
+      "box_levels": 8,
+      "weak_levels": 0
+     }
+    ],
+    "stray_groups": [],
+    "capture_source": "uploaded_photo",
+    "trusted": false,
+    "duplicate_of": null,
+    "image": {
+     "width": 1200,
+     "height": 1600
+    }
+   }
+  },
+  "stacks": [
+   {
+    "physical_stack_id": "Per-photo model detections (unmatched)",
+    "counts": {
+     "left": 38,
+     "right": 24,
+     "straight": 64
+    },
+    "final_count": null,
+    "confidence": 0,
+    "accepted": false,
+    "reason": "Model detections are available. Physical stack matching and egg occupancy remain unresolved; these per-photo counts are not a verified inventory total."
+   }
+  ],
+  "block": {
+   "status": "needs_view",
+   "width": 5,
+   "depth": null,
+   "faces_used": [
+    "straight",
+    "left",
+    "right"
+   ],
+   "typical_layers": null,
+   "cells": [],
+   "observed_trays": null,
+   "computed_trays": null,
+   "filled_trays": null,
+   "visible_verified_trays": null,
+   "visible_single_reading_trays": null,
+   "single_reading_cells": [],
+   "total_trays": null,
+   "fully_observed": false,
+   "faces_consistent": false,
+   "conflicts": [
+    {
+     "reason": "LEFT: not confirmed as a side face (no phone heading from the camera session that took STRAIGHT), and this block is 4 stacks deep, so its hidden stacks cannot be computed; scan it with the camera, walking around the block"
+    },
+    {
+     "reason": "RIGHT: not confirmed as a side face (no phone heading from the camera session that took STRAIGHT), and this block is 4 stacks deep, so its hidden stacks cannot be computed; scan it with the camera, walking around the block"
+    },
+    {
+     "reason": "depth differs between LEFT and RIGHT faces",
+     "left": 4,
+     "right": 3
+    },
+    {
+     "cell": [
+      0,
+      0
+     ],
+     "reason": "STRAIGHT: boxes are missing over several layers of this stack; retake this face"
+    },
+    {
+     "cell": [
+      0,
+      0
+     ],
+     "reason": "LEFT: boxes found on only some layers (trays too small in the photo); step closer and retake this face"
+    },
+    {
+     "cell": [
+      1,
+      0
+     ],
+     "reason": "STRAIGHT: layer counts disagree (span 11, walk 16); retake this face"
+    },
+    {
+     "cell": [
+      2,
+      0
+     ],
+     "reason": "STRAIGHT: layer counts disagree (span 14, walk 17); retake this face"
+    },
+    {
+     "cell": [
+      3,
+      0
+     ],
+     "reason": "STRAIGHT: layer counts disagree (span 14, walk 16); retake this face"
+    },
+    {
+     "cell": [
+      4,
+      0
+     ],
+     "reason": "RIGHT: boxes found on only some layers (trays too small in the photo); step closer and retake this face"
+    },
+    {
+     "cell": [
+      0,
+      1
+     ],
+     "reason": "LEFT: boxes found on only some layers (trays too small in the photo); step closer and retake this face"
+    },
+    {
+     "cell": [
+      0,
+      2
+     ],
+     "reason": "LEFT: boxes are missing over several layers of this stack; retake this face"
+    },
+    {
+     "cell": [
+      0,
+      3
+     ],
+     "reason": "LEFT: layer counts disagree (span 12, walk 10); retake this face"
+    },
+    {
+     "cell": [
+      4,
+      1
+     ],
+     "reason": "RIGHT: the top of this stack shows in the photo, so a layer may be counted twice; hold the phone level at mid-height and retake this face"
+    },
+    {
+     "cell": [
+      4,
+      2
+     ],
+     "reason": "RIGHT: layer counts disagree (span 9, walk 11); retake this face"
+    },
+    {
+     "reason": "LEFT: no full height for the hidden stacks: the stacking rule needs two stacks read cleanly at one height on two different faces, one of them a back corner; retake this side closer, with the back corner stack whole in the frame",
+     "check": "no_rule_height"
+    }
+   ],
+   "ambiguities": [],
+   "rescan_cells": [],
+   "note": "Counted trays are read top to floor on photographed faces. Hidden stacks are set to the block's full height by the farm's stacking rule (partial stacks stand only on the photographed faces, the back row is full, no inside place is empty); they are not seen and not counted. A top view checks holes and step-ups, never counts. A depth over one stack rests on the declared block size.",
+   "rule": null,
+   "contract": "block_model_v1",
+   "eggs_per_tray": 30,
+   "verification": {
+    "method": "rim_edges",
+    "views": {
+     "left": "disabled",
+     "right": "disabled",
+     "straight": "disabled"
+    }
+   },
+   "total_eggs": null,
+   "eggs_basis": "capacity_if_every_tray_full",
+   "capture": {
+    "left": {
+     "accepted": true,
+     "reasons": [],
+     "metrics": {
+      "columns": 4,
+      "model_boxes": 38,
+      "pitch_px": 43,
+      "pitch_frac": 0.027,
+      "height_frac": 0.457,
+      "coverage_x": 0.902,
+      "pitch_gradient": 1.009,
+      "recessed_columns": 0,
+      "min_pitch_scale": 0.919,
+      "box_aspect": 3.712,
+      "image": {
+       "width": 725,
+       "height": 1600
+      }
+     }
+    },
+    "right": {
+     "accepted": false,
+     "reasons": [
+      "the trays look sideways or unclear in this photo; hold the phone level and retake",
+      "layer pitch changes across the face (angled or corner view)",
+      "stacks are too small in the frame (too far away)",
+      "tall boxes on the tops of the stacks (camera above the block, or cover trays on top); hold the phone level at mid-height"
+     ],
+     "metrics": {
+      "columns": 3,
+      "model_boxes": 24,
+      "pitch_px": 56,
+      "pitch_frac": 0.035,
+      "height_frac": 0.396,
+      "coverage_x": 0.592,
+      "pitch_gradient": 2.165,
+      "recessed_columns": 2,
+      "min_pitch_scale": 0.602,
+      "box_aspect": 1.801,
+      "image": {
+       "width": 1200,
+       "height": 1600
+      }
+     }
+    },
+    "straight": {
+     "accepted": false,
+     "reasons": [
+      "layer pitch changes across the face (angled or corner view)",
+      "tall boxes on the tops of the stacks (camera above the block, or cover trays on top); hold the phone level at mid-height"
+     ],
+     "metrics": {
+      "columns": 5,
+      "model_boxes": 64,
+      "pitch_px": 45.75,
+      "pitch_frac": 0.029,
+      "height_frac": 0.519,
+      "coverage_x": 0.893,
+      "pitch_gradient": 1.246,
+      "recessed_columns": 2,
+      "min_pitch_scale": 0.724,
+      "box_aspect": 3.649,
+      "image": {
+       "width": 1200,
+       "height": 1600
+      }
+     }
+    }
+   },
+   "side_check": {
+    "left": {
+     "status": "unconfirmed",
+     "reason": "LEFT: not confirmed as a side face (no phone heading from the camera session that took STRAIGHT), and this block is 4 stacks deep, so its hidden stacks cannot be computed; scan it with the camera, walking around the block"
+    },
+    "right": {
+     "status": "unconfirmed",
+     "reason": "RIGHT: not confirmed as a side face (no phone heading from the camera session that took STRAIGHT), and this block is 4 stacks deep, so its hidden stacks cannot be computed; scan it with the camera, walking around the block"
+    }
+   },
+   "grid": [],
+   "inventory": {
+    "physical_layers_observed": 0,
+    "physical_layers_computed": 0,
+    "physical_layers_declared": 0,
+    "physical_layers_top_view": 0,
+    "eligible_egg_trays": {
+     "value": null,
+     "basis": "unknown",
+     "note": "occupancy is not measured; declare it to count eligible egg trays"
+    },
+    "empty_cover_layers": {
+     "value": null,
+     "basis": "unknown"
+    },
+    "unknown_occupancy_layers": 0,
+    "unknown_cells": 0,
+    "unit": "tray_layers",
+    "released": false,
+    "withheld_reason": "needs_view",
+    "provisional": null,
+    "counted_trays": null,
+    "counted_stacks": null,
+    "assumed_trays": null,
+    "assumed_range": null,
+    "assumed_stacks": null,
+    "estimated_total": null,
+    "estimated_range": null,
+    "rule_stacks": null,
+    "rule_height": null,
+    "rule_trays": null,
+    "rule_trays_range": null,
+    "rule_full_heights": null,
+    "sensitivity_per_layer": null,
+    "rule_exceptions": null,
+    "doubted_low_stacks": null,
+    "doubted_low_up_to": null,
+    "two_photo_stacks": null,
+    "hidden_stacks": null,
+    "hidden_stacks_top_checked": null,
+    "unchecked_hidden_stacks": null,
+    "missing_stacks": null,
+    "cover_trays": {
+     "value": null,
+     "basis": "unknown"
+    },
+    "note": "no inventory: a photo is needed (see rescan)"
+   },
+   "confirmed_basis": [],
+   "depth_basis": null,
+   "declaration": null,
+   "corner": null,
+   "top_view": null,
+   "suggested_views": [],
+   "suggested_inputs": [],
+   "grid_contract": "0.7.0",
+   "grid_note": "grid model from photos, not a point cloud or a measured mesh"
+  },
+  "rescan": {
+   "recommended_view": "right",
+   "reason": "Step closer and face the block squarely; the whole face must fill the frame (RIGHT: the trays look sideways or unclear in this photo; hold the phone level and retake; layer pitch changes across the face (angled or corner view); stacks are too small in the frame (too far away); tall boxes on the tops of the stacks (camera above the block, or cover trays on top); hold the phone level at mid-height)"
+  },
+  "job": {
+   "scan_id": "8fcac5ce-a6f4-4dcf-bb2f-c6c98dfb35ff",
+   "status": "done",
+   "attempt": 1,
+   "replayed": true,
+   "pipeline_version": "worker-0.7.3"
+  }
+ },
+ "archive": {
+  "scan_id": "8fcac5ce-a6f4-4dcf-bb2f-c6c98dfb35ff",
+  "keys": [
+   {
+    "key": "scans/8fcac5ce-a6f4-4dcf-bb2f-c6c98dfb35ff/left/8005f7417e9814766f02fccdc387246ea60c9fe4f8a9a75d2508d0a0f2727f56",
+    "size": 669110,
+    "uploaded": "2026-12-08T13:59:08.684Z",
+    "capture": {
+     "capture_source": "uploaded_photo"
+    }
+   },
+   {
+    "key": "scans/8fcac5ce-a6f4-4dcf-bb2f-c6c98dfb35ff/left/evidence.json",
+    "size": 79,
+    "uploaded": "2026-12-08T13:59:09.053Z"
+   },
+   {
+    "key": "scans/8fcac5ce-a6f4-4dcf-bb2f-c6c98dfb35ff/right/cf8da3e371f6886811115a65f4d244f4d104c6dc3faaab5a7508abcb5aad661b",
+    "size": 962009,
+    "uploaded": "2026-12-08T13:59:09.562Z",
+    "capture": {
+     "capture_source": "uploaded_photo"
+    }
+   },
+   {
+    "key": "scans/8fcac5ce-a6f4-4dcf-bb2f-c6c98dfb35ff/right/evidence.json",
+    "size": 79,
+    "uploaded": "2026-12-08T13:59:09.949Z"
+   },
+   {
+    "key": "scans/8fcac5ce-a6f4-4dcf-bb2f-c6c98dfb35ff/straight/58faa9e1bf4fe2d36b8e2ec7e062b610a8a45e0ca222a3413ea7703e07b4598d",
+    "size": 1007693,
+    "uploaded": "2026-12-08T13:59:10.398Z",
+    "capture": {
+     "capture_source": "uploaded_photo"
+    }
+   },
+   {
+    "key": "scans/8fcac5ce-a6f4-4dcf-bb2f-c6c98dfb35ff/straight/evidence.json",
+    "size": 79,
+    "uploaded": "2026-12-08T13:59:10.760Z"
+   }
+  ],
+  "truncated": false,
+  "truncated_prefixes": [],
+  "job": {
+   "image_hashes": {
+    "left": "8005f7417e9814766f02fccdc387246ea60c9fe4f8a9a75d2508d0a0f2727f56",
+    "right": "cf8da3e371f6886811115a65f4d244f4d104c6dc3faaab5a7508abcb5aad661b",
+    "straight": "58faa9e1bf4fe2d36b8e2ec7e062b610a8a45e0ca222a3413ea7703e07b4598d"
+   },
+   "status": "done",
+   "attempt": 1,
+   "owner": "3f93ecc9-d808-4b8c-bc55-5ba8f140276d",
+   "pipeline_version": "worker-0.7.3",
+   "created_at": "2026-12-08T13:59:07.987Z"
+  }
+ }
+}

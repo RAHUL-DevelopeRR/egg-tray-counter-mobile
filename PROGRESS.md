@@ -1,5 +1,315 @@
 # Progress
 
+## 2026-12-08 — Debug of the five emulator scans, end to end; what went wrong; plan (Claude Code, `rollout/0.4.12-staging`)
+
+The user asked to debug the scans end to end: how the model labelled the photos, what happened, what went wrong,
+and the plan. Report:
+[reports/emulator-scans-20261208/DEBUG-AND-PLAN.md](reports/emulator-scans-20261208/DEBUG-AND-PLAN.md).
+
+**Read from staging, read-only, with the new admin token.**
+- The day list `GET /v1/admin/scans?day=2026-12-08` was used, keeping only device 3F93-ECC9's 5 rows. This is the
+  route whose after-the-fact approval is still open; nothing was written.
+- `/result` and `/archive` were read for each scan.
+- The 15 sent photos were downloaded with `wrangler r2 object get` (SHA-256 matched).
+- 0 paid calls.
+
+**Verified.** `replay_stored.mjs` reproduces all 5 staging answers exactly, on committed 0.7.3 (= staging) and on the
+local build [R].
+
+**Findings.** Six agents: five analysts and a fact checker.
+- **The gallery path:** refusal by design for deep blocks. **The test design:** four of five sets were not genuine
+  trios, so the 15 paid calls could only show refusals.
+- **The model:** good on close, square-on faces (scans 1 and 2; L-100 read 5 × 20 on all three photos [M]). It is
+  poor to unusable on far, oblique, elevated and corner views. Cover trays are boxed inconsistently.
+- **Twelve product issues**, none releasing a wrong number. Among them:
+  - a spurious `no_rule_height` on every answer, including one-row declarations;
+  - an unconfirmed-side message that states a depth as fact;
+  - the declaration shown as "not compared" with no reason;
+  - the declared depth 1 ignored;
+  - the deciding photo-check reason missing from the bullets;
+  - "sideways" given for elevated photos;
+  - x-only column grouping;
+  - a framing mismatch: the Worker doubts columns within one box height of the frame edge.
+- **Key finding [R].** Even the genuine 4 × 3 block would be withheld in a live scan with headings, a CORNER photo and
+  the declaration: every back-corner reading carries `end_at_frame_edge`. The CORNER reading has never been validated
+  on a real photo, and the model is weakest on oblique views.
+
+**Plan, in order.**
+1. Message fixes, offline only.
+2. A user decision on honouring a declared depth of 1.
+3. A capture card: one tray-height margin, square at mid-height.
+4. The blind human tally.
+5. A small physically counted test block scanned live with the Redmi (the first [P] count; paid calls stated first).
+6. One paid call to read the 20 Nov CORNER photo.
+7. Model retraining (user's decision).
+8. Keystore / app release path (user's decision).
+9. Farm day A.
+
+**Versions unchanged.** Staging 2eeb4307, production 4c1480e6, Redmi app 0.7.1+32. The emulator closed by itself
+(display error).
+
+## 2026-12-08 — Emulator gallery scans of the five test sets on staging; new staging admin token; staging is now 2eeb4307 (Claude Code, `rollout/0.4.12-staging`)
+
+The user could not reach a block. They asked to install an Android emulator, put the Redmi's app on it, scan the
+given photos and watch the logs. Report: [reports/emulator-scans-20261208](reports/emulator-scans-20261208/README.md).
+
+**Approvals given in this session (user's words).**
+- "I'll close apps, then emulator", then "Close them for me" (Chrome, Brave and Edge were closed to free memory).
+- "5 scans = 15 calls".
+- "New admin token, approve emulator".
+
+**Changed outside git.**
+- **Android SDK.** `D:\dev\android-sdk` gained `emulator` 37.3.10, `system-images;android-34;google_apis;x86_64` and
+  `platforms;android-34`. AVD `eggtest34` is in `D:\dev\android-avd`.
+- **The app on the emulator.** 0.7.1+32 was installed from the Redmi copy, on staging, with gallery scans on.
+- **Staging Worker `egg-tray-counter-api-staging`.**
+  - A new `ADMIN_TOKEN` secret was set (`wrangler secret put --env staging`). The old token was lost with the old
+    laptop.
+  - That deployed version **`2eeb4307-dba4-49ba-80d9-35d85c627f41`** ("Secret Change", 2026-12-08 13:31:58 UTC) on
+    the code of `43f1b17a`. Read back with `wrangler deployments list --env staging`. `/health` still says
+    `auth_mode: observe`.
+  - The token is only in `work/secrets/staging-admin-token`: git-ignored, ACL limited to the user, never printed.
+  - Device `3F93-ECC9` (`3f93ecc9-d808-4b8c-bc55-5ba8f140276d`, the emulator) was approved with
+    `scripts/devices.py`.
+- **Production** was not touched.
+
+**Results [M].** Five gallery scans, all **RETAKE NEEDED, no total**, each with named reasons.
+- **Set 1, the 4×3 block, declared 4 × 3.** Side faces not confirmed (gallery photos carry no heading), and no
+  stacking-rule height; corner STRAIGHT 15 vs LEFT 16.
+- **Sets 2 and 3, L-100 and L-80, declared 5 × 1 and 4 × 1.** Set 2 got the repeat-front refusal. Set 3's sides
+  read as other faces; its STRAIGHT stack 4 = 19, the same as the offline run A.
+- **Sets 4 and 5, MUTAA, size skipped.** Depth differs between the sides; small or missing boxes.
+- **The app log** has connection timings only (IPv6 refused, IPv4 used) and no secrets.
+- **What this proves:** the 0.7.1 app → staging 0.7.3 path, its declaration screen and its refusal wording work from
+  a fresh install.
+- **What it doesn't:** no accuracy, and no live heading, guided capture or CORNER check. Those need the camera at a
+  real block.
+
+**Paid calls: 15 detector calls** (5 scans × 3 photos), as approved.
+
+**Versions now.**
+- Staging **2eeb4307** (Worker 0.7.3 code, new secret).
+- Production 4c1480e6.
+- Redmi app 0.7.1+32; emulator app 0.7.1+32.
+- Repository app source 0.7.0+31 + local edits; Worker source 0.7.3 + uncommitted guard.
+
+**Next.** As before:
+- the blind human tally;
+- the S9 question and the next-iteration choice;
+- commit and push.
+
+## 2026-12-08 — Test phone read over adb: it runs app 0.7.1+32, not 0.7.0+31 (Claude Code, `rollout/0.4.12-staging`)
+
+Read-only. No install, no app data, no scan, no gallery, no paid call.
+
+**Connection.** The user connected the Redmi Note 9 Pro (serial f76d5e20, Android 12). `adb` is at
+`D:\dev\android-sdk\platform-tools\adb.exe`, version 1.0.41.
+
+**Installed app.** `com.dharani.eggtray.egg_tray_counter` versionName **0.7.1**, versionCode **32**. First
+installed 31 Oct 2026; last updated **22 Nov 2026 18:45**, from the lost laptop. The records said 0.7.0+31.
+- **Backup.** The installed APK was pulled to `D:\dev\recovered-phone-20261208\base.apk` (64,150,912 bytes, SHA-256
+  `DACCABEE2408CBC60BDBE9466E1186EE3093C9E5ABA5BB4A9E48FBFDA11A564B`). It is outside git.
+- **Strings inside.** The app's compiled code (`libapp.so`) contains `0.7.1+32` and both Worker hosts, staging and
+  production.
+- **Signing.** APK signature v2. The certificate is "Egg Tray Counter Release", valid from 26 Oct 2026; SHA-256 of the
+  certificate `29013b980c183cabe7d93a0befb59cc06c0a4edd0b3baee06fb04657b4cba76f`.
+
+**What follows.**
+- **App 0.7.1 source is lost too.** This repository's app source is 0.7.0+31 plus the 7–8 Dec local edits. The phone
+  holds the only copy of app 0.7.1: binary only, no source.
+- **The 22 Nov notes may have mentioned 0.7.3.** The "angle fix for app 0.7.3" from those notes was not built; 0.7.1
+  is what reached the phone.
+- **Nothing from this repository can be installed on the phone as it stands.**
+  - The release keystore is not on this laptop (`mobile/android/key.properties` missing).
+  - A build from this source is versionCode 31 or so, below the installed 32: a downgrade, which `adb install -r`
+    refuses without `-d`. It would also drop whatever 0.7.1 changed.
+  - Any install needs the user's OK, the original keystore, and a version above 0.7.1+32.
+
+**Plan step 3's phone part is still not run.** It needs a person at a block with the phone (guided camera, live
+scans: paid detector calls via staging, the user's OK first). The gallery route is out: the agent never opens the
+personal gallery.
+
+## 2026-12-08 — Independent check of the img-30 / img-36 review: earlier counts compared, blind human tally built (Claude Code, `rollout/0.4.12-staging`)
+
+The user asked for an independent manual check of the review entered below. Folder:
+[reports/stack-review-20261208/manual-check](reports/stack-review-20261208/manual-check/README.md). Offline only;
+0 paid calls; nothing deployed, installed, committed or pushed.
+
+**Found and run: every earlier count of the same stacks.** All are AI visual [V], made by other runs before 8 Dec,
+and not opened by the 8 Dec reviewers (checked in their logs).
+
+| Earlier count | Agreement with the review |
+|---|---|
+| 31 Oct three-counter consensus | 11 of 11 |
+| 1 Nov Opus counter | 7 of 7 |
+| 1 Nov Fable counter | 4 of 12 |
+
+- The Fable counter is one lower on img-30 S6 and on img-36 S3–S9. These are exactly the stacks behind the
+  conclusions that img-30 S6's 19 is a counter miss, that S7 is a detector miss, and that the separator's 108 is wrong.
+- Its img-36 total equals the label 109 [U]. The review's front row also gives 109 without S9's green tray, so the
+  label does not decide.
+- No human or physical per-stack count of these photos exists in the repository.
+
+**Built: a blind human tally** (`index.html`, one 880 KB file, no count of any kind inside) and
+`compare_manual.mjs`.
+- **The page.** Per counter it saves state separately. It records clicks per tray plus the egg count across the top
+  and bottom trays: the row widths alternate, so they fix whether the count is odd or even.
+- **The script.**
+  - It keeps one export per counter, rejects non-independent exports, and lists every count it leaves out.
+  - It treats a tray of another kind on top as a separate question.
+  - It needs two or more counters agreeing for HOLDS / FAILS; with one counter it says SUPPORTED / CONTRADICTED.
+  - It scores the review and runs A to C per stack.
+- **Testing.**
+  - An independent agent ran the first version in headless Chrome. It found 12 defects; all are fixed.
+  - The fixed page was not re-run in a browser.
+  - The script passed a self-test on made-up tallies (`selftest/`, never results).
+
+**Waiting on the user.**
+- **The human count.** Send `index.html` alone, never the folder, to one person or better two. Each counts the
+  13 stacks blind (about 10–15 minutes) and exports. Put the files in `manual-check/results/` and run the script.
+- Until then the 8 Dec conclusions rest on AI counts that one earlier AI counter disputes.
+- The earlier questions stand: the S9 green tray, the next iteration, commit and push.
+
+Versions unchanged from the entry below.
+
+## 2026-12-08 — Dec_8_plan steps 1–4 executed offline: img-30 / img-36 runs A–C, position tests, recount search (Claude Code, `rollout/0.4.12-staging`)
+
+**Changes.** Offline only. No detector or Roboflow calls, no deploy, no install, no commit or push. No change to
+`index.ts`, any guard or any `RULE_DEFAULTS`.
+- New report: [reports/stack-review-20261208](reports/stack-review-20261208/README.md).
+- New tests in `cloudflare-worker/test/stack_positions.test.mjs`.
+
+**Steps 1–2: runs A–C on img-30 and img-36.**
+- **Review method [V].** Two blind Claude Code reviewers, then a reconciler, reviewed both photos.
+  - The handwritten labels were painted out.
+  - The review is AI visual and not reviewed by the user.
+  - It records per stack: role, depth row, whether the ends are visible, and visible layers.
+  - Each saved box of both encodings (`batch-10` / `L-80`, `batch-12` / `L-109`) has an edit; missed trays are listed.
+- **What "blind" covered.** Checked in the agent logs: no reviewer opened any file outside its pack. The packs'
+  colours and crops did follow the Worker's x-grouping.
+- **Per physical stack** (13 target stacks), right in both encodings: A 5 (+1 in one encoding), A+separator 6 (+1),
+  B (reviewed boxes) 9, C (reviewed boxes and ownership) 11.
+- **Per reading** (26): A 11, A+separator 13, B 18, C 22.
+- **Detector misses (B fixes 7 readings, 4 stacks).** All are at stack ends:
+  - img-30 S4's top;
+  - img-36 S7's bottom and S9's top;
+  - img-36 S10, a set-back stack with 2 of 5 trays boxed.
+  - Only S7 is a firm front-row miss: S9 depends on question 1 below, and S10's block membership is unsure.
+  - If S9's green tray is not a layer, A is right at 13 of 26 readings, B's gain is 5, and the reviewed front row is
+    109, the label.
+- **Grouping (only C fixes, 4 readings).** img-36's front-left column holds a back-row stack (10 visible) above a
+  short front stack (10). A reads it 16 or 17; B, with every box correct, still reads 22. This is the same mechanism
+  as the 20 Nov field 3×3.
+- **Counter residual.** img-30 S6's frame-cut bottom box is merged as a duplicate, so B and C both read 19 for 20.
+- **The separator's "accepted 108" on img-36** fixes the grouping (S4 16 → 10), but it turns a withheld face into a
+  wrong release.
+  - It is still short at S7, and at S9 if the green tray counts.
+  - 108 against a reviewed front row of 110 [V] (109 without the green tray) and the label 109 [U].
+- **Reference unit.** The reference excludes pulp covers; the product unit includes cover trays.
+- **Run D** (automatic assignment) is not built. It would release such faces unless stack-end misses are handled too.
+  The plan's held-out bar cannot be met with saved data.
+
+**Step 3 [S].**
+- **Correct (9 tests):** swapped 8 → 4, rear-top-only, 2 × 2 equal heights, duplicate and exchanged side photos,
+  front-row and deep gaps, and a check that a right total at the wrong positions fails.
+- **`todo`, known wrong:**
+  - A missing end box on STRAIGHT releases 11 for 12. Faces one layer apart keep the STRAIGHT reading (fewest filled
+    layers, STRAIGHT on a tie), though both side photos read 4. It is related to S03/S04 but is its own case: the
+    tie-break is a release rule, the user's call.
+  - A withheld front-row gap is drawn closed.
+- **Phone part:** not run. No `adb` on this machine.
+
+**Step 4.** No recount sheet with data.
+- `reports/blind-count-20261101/sheet.csv`: 0 of 57 rows filled.
+- `datasets/field-2026-10/counts.csv`: an empty template.
+- WH-99 and MECH-DONE stay excluded as truth.
+- Nothing links to the five November jobs.
+
+Not started: Blender (optional in the plan), detector trial, farm visit.
+
+**Verified (measured, local).**
+- Worker build dist SHA-256 prefix `D65FB432`, unchanged.
+- `npm.cmd test` in `cloudflare-worker`: 375 tests, 346 pass, 0 fail, 29 todo (was 337 / 27; +9 pass, +2 todo).
+- Reproduced unchanged:
+  - `reports/nov20-field-replay-20261207/replay.mjs`;
+  - `reports/ownership-check-20261207/compare.mjs` (21 → 47 synthetic releases, img-36 / L-109 accepted 108).
+- `run_abc.mjs` repeats deterministically: two runs gave an identical JSON hash.
+- Not run this session: Flutter tests (no app code changed), `scripts/tests`.
+
+**Artifact versions.**
+- Worker source 0.7.3 + uncommitted guard (dist `D65FB432`).
+- Staging `43f1b17a` and production `4c1480e6`, as last recorded; not re-read.
+- App source 0.7.0+31 + local edits; test phone 0.7.0+31 as last recorded.
+- Detector `projec-mutta/2`.
+
+**Paid calls:** 0.
+
+**Known wrong cases, unchanged:**
+- FR18 (299 for 291);
+- FR13 family (guard local only);
+- FR13-outside;
+- FR14 / S29 hidden holes;
+- FR04 uniform under-read;
+- S03 / S04 / R04 end misses;
+- S07 merged stacks.
+- New: the one-layer tie-break overrules two agreeing side photos (synthetic 11 for 12 [S]). It waits on the user.
+
+**Waiting on the user.**
+1. img-36 S9: does a green egg tray resting on a pulp sheet on top of a stack count as a layer? With it the front row
+   reads 110 [V]; without it, 109, the label.
+2. Next iteration: a targeted detector candidate for stack-end trays (training: OK and cost first), an assignment
+   prototype that withholds on uncertain ends, or both.
+3. The guard thresholds and wording, as before.
+4. Commit and push. The whole 7–8 Dec working tree is uncommitted and unpushed.
+
+**Next steps.**
+1. The user's answers to 1 and 2.
+2. Then either:
+   - draft the detector-candidate comparison (fixed counter, block-separated, scored per position as here); or
+   - prototype run D offline, with the plan's gate, on the 26 readings plus the synthetic library.
+3. At the next load-out, the position-keyed physical count from plan step 4.
+
+## 2026-12-08 — Plan for per-stack ground truth and scene reconstruction
+
+Drafted [Dec_8_plan.md](Dec_8_plan.md) from the field replays, model comparisons, grid contract, reconstruction checkpoint and physical validation protocol. It specifies how to isolate visible-rim detection, stack ownership and multi-view placement errors, when to trial Roboflow retraining, and how to check the physical count during load-out. Blender is an optional experiment for known synthetic scenes or for inspecting a scaled exterior mesh. The plan's first deliverable is a reviewed per-position comparison for img-30 and img-36. Its release and pilot criteria are proposals.
+
+Rebuilt local Worker 0.7.3 with the existing guard (dist SHA-256 prefix D65FB432), reran the 4 → 8 position test (1 passed), five November job replays and offline separator comparison. The comparison again gave 47 synthetic releases including two new 278-for-279 errors. Verified the plan's local references and script paths. App source remains 0.7.0+31 with local changes, model projec-mutta/2, last recorded staging 43f1b17a and production 4c1480e6. No independent per-stack recount is linked to the five November jobs. Next, review img-30 and img-36 with corrected boxes and ownership separately, then look for an existing blind recount keyed to the same physical block or record one at load-out.
+
+## 2026-12-08 — Front and rear stack positions in the app
+
+- Replayed a synthetic one-wide, two-deep block through the local Worker's post-inference path with guided headings, floor-aligned boxes, a 1 × 2 declaration, and a front-left corner capture. The Worker returned 4 at (0,0), 8 at (0,1), and a separate estimated total of 12. With an injected STRAIGHT reading of 12 or 13 and the same side/corner inputs, the rear remained 8, the front was disputed, and the total was withheld. With the clean faces but no corner photo it requested the corner and withheld the grid. The case runs in `cloudflare-worker/test/stack_positions.test.mjs`. The physical field scan remains the separately documented November example.
+- Local Flutter block results now show the heights in physical order for a single line of stacks. This reads the same cell evidence as the 3D drawing and keeps its uncertainty symbols. Height conflicts name the position and individual photo readings. A widget test checks both 4 → 8 and ? → 8 with explicit side readings of 4. No counting thresholds, deployed code or model weights changed in this session.
+- Verification: full Flutter suite 266 passed, analyzer clean. Full Worker suite 337 passed, 27 TODO, 0 failed. ADB listed no connected device. Versions remain Flutter app 0.7.0+31 with local edits, Worker 0.7.3 with the prior local guard, Roboflow projec-mutta/2. Recorded staging 43f1b17a and production 4c1480e6. No new inference or cloud render.
+- Next: on existing labelled development blocks img-30 and img-36, compare the stack owning each visible rim against the archived photo labels, then replay the same boxes with gaps filled only within each stack. Score wrong per-position heights and newly wrong block totals before considering a release or detector retraining. The November rear stack's full height is still unknown.
+
+## 2026-12-08 — Three visible rear layers in the front-photo overlay
+
+User-reviewed reference for e11ea3e8 STRAIGHT: three visible rear layers. The four raw V2 boxes have centre heights 775.5, 816.5, 839 and 854.5 px. Offline replay of the local Worker returned 3 for the four upper boxes alone, 12 for the foreground alone and 16 for the mixed column with one gap fill. Dropping only the 41%-confidence box at 839 still returned 16 for the mixed column. Clarified both report captions. No new inference or deployment. Next ownership comparison should score duplicate detections within a stack separately from gaps filled across stacks. Artifact versions as below.
+
+## 2026-12-08 — Existing-photo ownership comparison and pre-upload size recovery
+
+- Between-visit work, local only. Five archived November jobs, 72 registry faces, 22 saved trio replays and 106 synthetic rule cases run through the local Worker with and without the October separator's proposed upper boxes. The automatic proposal changes the 3×3 front corner from 16 to 12. None of the five field totals changes. On 106 synthetic cases it creates 26 new releases, 24 correct and two wrong (278 for 279). A foreground box goes out with the rear boxes. Kept experimental. No new release guard or trained weights.
+- The right-side photo shows three boxes above the short foreground stack. Removing those three in a separate visual diagnostic makes RIGHT read 12 (11 boxes plus one gap fill). Front and right now agree on this corner. Right framing still fails and matching height sequences on the two sides trigger the repeat-front check. No physical tally for the recovered 3×3 was identified. [Annotated pair, evidence and rerunnable comparison](reports/ownership-check-20261207/README.md).
+- Mobile source now allows entering a skipped size from the optional photos screen before upload. Saving no elevated taps keeps the photo without a 1×1 annotation. Declarations stay blind. An integrated widget test simulates completed guided capture, skips then enters a 3×3 size, and checks that the same scan ID and five photo fields reach a fake server in one upload without elevated taps.
+- Verification: final full Flutter suite 265/265, analyzer clean, Python label-perturbation suite 3/3. An earlier full run exhibited the known Windows pending-scan deletion race; its suite separately passed 13/13 and the final full run passed. The guided-flow test required mock Android sensor channels. Existing October experiment reproduced 48 vs 58 correctly grouped polygons out of 74. The comparison of the two automatic arms reproduced identically on repeat. Zero new detector calls or training jobs. ADB found no attached phone. Plugin search returned no direct Roboflow plugin in this session.
+- Versions: app source 0.7.0+31 plus these local changes, Worker 0.7.3 plus previously uncommitted guard (dist D65FB432), last recorded staging 43f1b17a and production 4c1480e6. No APK installation or deployment. Next: review visible-layer ownership on existing development photos (img-30 and img-36), test cross-view ownership and face identity on separate block groups, compare V2 against any approved candidate with the counter held fixed. Next physical visit: validate released totals, covers and hidden heights on linked blocks.
+
+## 2026-12-07 — 20 November field jobs recovered and replayed, Roboflow attribution
+
+- User reports field work already completed. Reviewed manual exports, labelled faces, model comparisons and the two distinct 3D paths. Used the existing read authorization to identify the November jobs by listing staging-specific R2 prefixes and retrieving the five matching guided jobs and their scan metadata. Recovered the 3×3 photos and archived elevated annotation. No shared production scan listing, inference, training, deployment, device change or threshold tuning.
+- Five field jobs ran Worker 0.7.1. Replayed their three original detection sets per job on recovered 0.7.1, staging-equivalent 0.7.3 and local 0.7.3 plus guard. For the 3×3 CORNER the original response retains its interpretation, so the replay substitutes a fixture that reproduces all six geometric fields. Across the five, one 1×1 released 10, four withheld. Local guard adds one conflict on d5af0d99. The five job IDs no longer need recovery. A linked physical tally is still outstanding.
+- Field 3×3 e11ea3e8 had five photos and a corner reading of 3×3. Stored result had width 3, depth unresolved, empty grid. A counterfactual size declaration produces a 3×3 grid, still withheld. Omitting empty 1×1 elevated taps removes one conflict. Removing four boxes on the visible stack behind the shorter front-right stack changes the front from 15/15/16 to 15/15/12. RIGHT still disagrees and fails framing. See [report, overlay, inputs and replay](reports/nov20-field-replay-20261207/README.md).
+- Registry replay on current local build: 10/22 labelled face clusters accepted, one wrong (img-30 78/80). Four of 22 trio replays release an estimate, all the substituted 99-row case. The public health/readiness checks saw V2 on both servers and reconstruct_v1 only on staging. Recorded deployment versions remain staging 43f1b17a and production 4c1480e6. App source 0.7.0+31. Product code unchanged in this audit.
+- Next: separate detector misses from wrong-stack assignments on existing reviewed photos, carrying the 20 November cases as checks only. Evaluate correction of missing dimensions and empty elevated annotations on retained photos. Compare any targeted retraining candidate against V2 on separate physical blocks using stack errors, wrong releases and coverage. Match any independent field tallies to the recovered scan IDs. The 3 Dec guard port and its thresholds/wording still await their earlier decisions.
+
+## 2026-12-07 — Photo-only counting status review
+
+Reviewed the current Worker, Flutter block view, two-photo reconstruction report and staging phone smoke test. The block view draws stack heights. Hidden heights depend on the farm rule and an operator-declared footprint for deep blocks. The separate reconstruction experiment produced sparse feature points. For egg inventory, multiplying tray layers by 30 gives capacity. Actual eggs require the number of full trays, with empty covers excluded and partly filled trays accounted for separately.
+
+- Measured locally on `rollout/0.4.12-staging` at `43f7ff9`, including the existing uncommitted stepped-column guard: `npm.cmd test` in `cloudflare-worker` built the Worker and reported 336 pass, 0 fail, 27 TODO. No detector calls.
+- Artifact versions from the previous deployment and device records: staging Worker 0.7.3 (`43f1b17a`), production `4c1480e6`, app 0.7.0+31. This review checked source and offline tests only. The physical validation set still has no independent block recounts on record.
+- Next counting check: capture the three distinct faces of one unchanged block with the guided camera, record any requested size or corner view, save the result, then compare it with independent per-stack physical recounts including covers and partial trays. The 20 Nov replay still needs the scan IDs or staging admin access. Guard threshold and wording confirmation is pending before committing the port.
+
 ## 2026-12-04 - Test photo sets for another phone (Claude Code, `rollout/0.4.12-staging`; written 6 Dec)
 
 **No code change. Nothing deployed, installed or committed by this task. 0 paid calls.**

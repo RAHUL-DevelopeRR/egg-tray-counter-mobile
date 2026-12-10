@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blind stack tally</title>
+<style>
+  :root { --bg:#f6f5f2; --fg:#1d1d1b; --muted:#6b6a66; --line:#d9d6cf; --accent:#1f6feb; --mark:#ff2d55; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--fg); }
+  header { padding:14px 18px; border-bottom:1px solid var(--line); background:#fff; }
+  h1 { font-size:18px; margin:0 0 6px; }
+  details summary { cursor:pointer; color:var(--accent); }
+  .rules { max-width:900px; color:#333; }
+  .rules li { margin:3px 0; }
+  main { display:grid; grid-template-columns:240px minmax(0,1fr) 320px; gap:14px; padding:14px; align-items:start; }
+  @media (max-width:1100px) { main { grid-template-columns:minmax(0,1fr); } #side { order:3; } }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px; min-width:0; }
+  .list button { display:flex; justify-content:space-between; width:100%; margin:3px 0; padding:7px 9px; border:1px solid var(--line);
+    background:#fff; border-radius:6px; cursor:pointer; font:inherit; text-align:left; }
+  .list button.on { border-color:var(--accent); background:#eef4ff; }
+  .list .done { color:#1a7f37; font-weight:600; }
+  #overview { width:100%; max-width:240px; border-radius:6px; display:block; }
+  .ovwrap { position:relative; margin-top:10px; max-width:240px; }
+  .ovwrap .rect { position:absolute; border:2px solid var(--mark); pointer-events:none; }
+  .stage { overflow:auto; max-height:80vh; max-width:100%; border:1px solid var(--line); border-radius:6px; background:#222; }
+  canvas { display:block; cursor:crosshair; }
+  .bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:8px; }
+  button { font:inherit; padding:6px 10px; border-radius:6px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+  .bar button.on { border-color:var(--accent); background:#eef4ff; }
+  .big { font-size:26px; font-weight:700; }
+  fieldset { border:1px solid var(--line); border-radius:6px; margin:0 0 10px; padding:8px 10px; }
+  legend { font-weight:600; font-size:14px; }
+  label { display:inline-block; margin:2px 10px 2px 0; }
+  textarea, input[type=text] { width:100%; font:inherit; padding:5px; border:1px solid var(--line); border-radius:5px; }
+  .muted { color:var(--muted); font-size:13px; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  #out { height:120px; font:12px ui-monospace, Consolas, monospace; margin-top:8px; }
+  .desc { background:#fffbe6; border:1px solid #f0e2a0; padding:8px; border-radius:6px; margin-bottom:10px; }
+  #start { max-width:640px; margin:40px auto; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Blind stack tally: count the trays of each stack by hand</h1>
+  <div class="rules">
+    <details open><summary>How to count (read once)</summary>
+      <ol>
+        <li>Do not look at any app result, report, folder or earlier count first, and do not talk with another counter
+          until both of you have exported. The handwritten number on each photo has been painted grey on purpose.</li>
+        <li>Pick a stack on the left. The page shows only that stack's strip of the photo; the red box on the small
+          photo shows where it is.</li>
+        <li><b>Click once on every plastic egg tray of that stack</b>, from top to bottom, whatever its colour. Each tray
+          is one row of eggs or cups. Do <b>not</b> click grey or brown pulp (paper) covers: type how many there are
+          instead. Click a dot again to remove it. Zoom in for the small rows.</li>
+        <li>The trays are cross-stacked, so their rows alternate between two widths (about 5 and 6 eggs or cups across).
+          For the <b>top</b> and the <b>bottom</b> tray of the stack's main colour, count the eggs or cups across and
+          enter 5 or 6.</li>
+        <li>Say whether the top and the bottom of the stack are really in view. If you cannot count a stack, say so:
+          "can't count it" is a useful answer.</li>
+        <li>When every stack is done, press <b>Export</b> and send the file. Your work is kept in this browser under
+          your name until you export.</li>
+      </ol>
+    </details>
+  </div>
+</header>
+
+<section class="panel" id="start">
+  <h2 style="margin-top:0">Who is counting?</h2>
+  <p><label>Your name or initials <input type="text" id="name"></label></p>
+  <p class="muted" id="resume"></p>
+  <div class="actions"><button id="go">Start counting</button></div>
+  <p class="muted">Two people counting separately, without talking, make the check much stronger. Each person starts
+    here with their own name; nobody sees another person's clicks.</p>
+</section>
+
+<main id="work" class="hidden">
+  <section class="panel" id="side">
+    <div class="muted">Counting as <b id="who"></b> · <a href="#" id="switch">switch counter</a></div>
+    <div class="list" id="list"></div>
+    <div class="ovwrap"><img id="overview" alt="whole photo"><div class="rect" id="rect"></div></div>
+  </section>
+  <section class="panel">
+    <div class="desc" id="desc"></div>
+    <div class="bar">
+      <span>Zoom</span><span id="zooms"></span>
+      <span style="margin-left:auto">Your clicks on this stack: <span class="big" id="n">0</span></span>
+    </div>
+    <div class="stage" id="stage"><canvas id="cv"></canvas></div>
+    <div class="actions"><button id="undo">Undo</button><button id="clear">Clear this stack</button></div>
+  </section>
+  <section class="panel" id="form">
+    <fieldset><legend>Top tray of the main colour: eggs or cups across</legend>
+      <label><input type="radio" name="top_row" value="5">5</label><label><input type="radio" name="top_row" value="6">6</label>
+      <label><input type="radio" name="top_row" value="other">other</label><label><input type="radio" name="top_row" value="unsure">can't tell</label></fieldset>
+    <fieldset><legend>Bottom tray: eggs or cups across</legend>
+      <label><input type="radio" name="bottom_row" value="5">5</label><label><input type="radio" name="bottom_row" value="6">6</label>
+      <label><input type="radio" name="bottom_row" value="other">other</label><label><input type="radio" name="bottom_row" value="unsure">can't tell</label></fieldset>
+    <fieldset><legend>Top of the stack</legend>
+      <label><input type="radio" name="top" value="seen">seen</label><label><input type="radio" name="top" value="hidden">hidden or cut</label>
+      <label><input type="radio" name="top" value="unsure">unsure</label></fieldset>
+    <fieldset><legend>Bottom of the stack</legend>
+      <label><input type="radio" name="bottom" value="floor">on the floor, seen</label><label><input type="radio" name="bottom" value="cut">cut by the photo edge</label>
+      <label><input type="radio" name="bottom" value="hidden">hidden</label><label><input type="radio" name="bottom" value="unsure">unsure</label></fieldset>
+    <fieldset><legend>Pulp (paper) covers on top, not clicked</legend>
+      <input type="text" id="covers" placeholder="a number, or ?"></fieldset>
+    <fieldset><legend>Is one of the trays you clicked a different colour or kind from the rest of the stack?</legend>
+      <label><input type="radio" name="other_tray" value="none">no</label>
+      <label><input type="radio" name="other_tray" value="clicked">yes, one (I clicked it)</label>
+      <label><input type="radio" name="other_tray" value="several">yes, more than one</label></fieldset>
+    <fieldset><legend>How sure are you of your click count?</legend>
+      <label><input type="radio" name="confidence" value="high">sure</label><label><input type="radio" name="confidence" value="medium">fairly</label>
+      <label><input type="radio" name="confidence" value="low">not sure</label><label><input type="radio" name="confidence" value="cannot">can't count it</label></fieldset>
+    <fieldset><legend>Note (optional)</legend><textarea id="note" rows="2"></textarea></fieldset>
+    <div class="actions"><button id="export">Export</button><button id="copy">Copy</button><button id="wipe">Delete my saved work</button></div>
+    <textarea id="out" readonly placeholder="The export appears here too, to copy and paste."></textarea>
+  </section>
+</main>
+<script>
+const DATA = /*__DATA__*/null;
+const TOOL = 'stack-tally-2';
+const BASE = TOOL + ':' + DATA.map(p => p.sha256_photo.slice(0, 12)).join(',');
+const stacks = DATA.flatMap(p => p.stacks.map(s => ({ ...s, photo: p.photo, src: p.src, frame: p.frame })));
+const imgs = {};
+for (const p of DATA) { const im = new Image(); im.src = p.src; imgs[p.photo] = im; }
+const $ = id => document.getElementById(id);
+const blank = () => ({ marks: [], history: [], top_row: null, bottom_row: null, top: null, bottom: null, covers: '', other_tray: null, confidence: null, note: '' });
+let me = null, state = null, current = 0, zoom = 3;
+const keyFor = name => BASE + ':' + name.trim().toLowerCase();
+
+// Each counter has their own saved state, under their own name; a new name always starts empty.
+$('name').oninput = () => {
+  const k = keyFor($('name').value || ' ');
+  $('resume').textContent = $('name').value.trim() && localStorage.getItem(k) ? 'Saved work under this name was found in this browser; it will be continued.' : '';
+};
+$('go').onclick = () => {
+  const name = $('name').value.trim();
+  if (!name) { alert('Please type your name or initials.'); return; }
+  const savedRaw = localStorage.getItem(keyFor(name));
+  me = savedRaw ? JSON.parse(savedRaw) : { counter: name, session: crypto.getRandomValues(new Uint32Array(2)).join('-'), started: new Date().toISOString(), state: {} };
+  state = me.state;
+  for (const s of stacks) state[s.photo + ':' + s.id] ??= blank();
+  persist();
+  $('who').textContent = name; $('start').classList.add('hidden'); $('work').classList.remove('hidden');
+  renderZooms(); show();
+};
+$('switch').onclick = ev => { ev.preventDefault(); location.reload(); };
+function persist() { localStorage.setItem(keyFor(me.counter), JSON.stringify(me)); }
+const st = () => state[stacks[current].photo + ':' + stacks[current].id];
+const isDone = k => state[k].confidence === 'cannot' || (state[k].marks.length > 0 && !!state[k].confidence);
+
+function renderList() {
+  $('list').innerHTML = '';
+  let last = null;
+  stacks.forEach((s, i) => {
+    if (s.photo !== last) { const h = document.createElement('div'); h.className = 'muted'; h.style.margin = '8px 0 2px'; h.textContent = 'Photo ' + s.photo; $('list').append(h); last = s.photo; }
+    const b = document.createElement('button');
+    b.className = i === current ? 'on' : '';
+    b.innerHTML = `<span>Stack ${s.id}</span><span class="done">${isDone(s.photo + ':' + s.id) ? '✓' : ''}</span>`;
+    b.onclick = () => { current = i; show(); };
+    $('list').append(b);
+  });
+}
+function renderZooms() {
+  $('zooms').innerHTML = '';
+  for (const z of [1, 2, 3, 4, 6]) {
+    const b = document.createElement('button'); b.textContent = z + '×'; b.className = z === zoom ? 'on' : '';
+    b.onclick = () => {  // keep the same part of the stack in view
+      const stg = $('stage'), fy = (stg.scrollTop + stg.clientHeight / 2) / Math.max(1, $('cv').height);
+      zoom = z; renderZooms(); draw(); stg.scrollTop = fy * $('cv').height - stg.clientHeight / 2;
+    };
+    $('zooms').append(b);
+  }
+}
+function draw() {
+  const s = stacks[current], [x0, y0, x1, y1] = s.crop, im = imgs[s.photo];
+  if (!im.complete) { im.onload = draw; return; }
+  const cv = $('cv'), w = (x1 - x0) * zoom, h = (y1 - y0) * zoom;
+  cv.width = w; cv.height = h;
+  const g = cv.getContext('2d');
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(im, x0, y0, x1 - x0, y1 - y0, 0, 0, w, h);
+  const marks = [...st().marks].sort((a, b) => a[1] - b[1]);
+  g.font = `bold ${Math.max(12, 5 * zoom)}px system-ui`;
+  marks.forEach(([mx, my], i) => {
+    const cx = (mx - x0) * zoom, cy = (my - y0) * zoom;
+    g.strokeStyle = 'rgba(255,45,85,.55)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, cy); g.lineTo(w, cy); g.stroke();
+    g.fillStyle = '#ff2d55'; g.beginPath(); g.arc(cx, cy, Math.max(4, 2.2 * zoom), 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 3;
+    g.strokeText(String(i + 1), 6, cy - 4); g.fillText(String(i + 1), 6, cy - 4);
+  });
+  $('n').textContent = marks.length;
+  const ov = $('overview'), k = ov.getBoundingClientRect().width / s.frame[0];
+  Object.assign($('rect').style, { left: x0 * k + 'px', top: y0 * k + 'px', width: (x1 - x0) * k + 'px', height: (y1 - y0) * k + 'px' });
+}
+function show() {
+  const s = stacks[current];
+  $('overview').src = s.src; $('overview').onload = draw;
+  $('desc').innerHTML = `<b>Photo ${s.photo}, stack ${s.id}.</b> ${s.describe}`;
+  const v = st();
+  for (const f of ['top_row', 'bottom_row', 'top', 'bottom', 'other_tray', 'confidence'])
+    document.querySelectorAll(`input[name=${f}]`).forEach(e => { e.checked = e.value === v[f]; });
+  $('covers').value = v.covers; $('note').value = v.note;
+  renderList(); draw(); $('stage').scrollTop = 0;
+}
+$('cv').addEventListener('click', ev => {
+  const s = stacks[current], r = $('cv').getBoundingClientRect();
+  const mx = s.crop[0] + (ev.clientX - r.left) / zoom, my = s.crop[1] + (ev.clientY - r.top) / zoom;
+  const v = st(), radius = Math.max(4, 2.2 * zoom) + 4;  // the drawn dot, plus a little
+  let near = -1, best = Infinity;
+  v.marks.forEach(([x, y], i) => { const d = Math.hypot((x - mx) * zoom, (y - my) * zoom); if (d < radius && d < best) { best = d; near = i; } });
+  if (near >= 0) { v.history.push(['removed', v.marks[near]]); v.marks.splice(near, 1); }
+  else { const m = [Math.round(mx * 10) / 10, Math.round(my * 10) / 10]; v.marks.push(m); v.history.push(['added', m]); }
+  persist(); draw(); renderList();
+});
+$('undo').onclick = () => {  // reverses the last add or removal
+  const v = st(), last = v.history.pop(); if (!last) return;
+  const [what, m] = last;
+  if (what === 'added') { const i = v.marks.findIndex(x => x[0] === m[0] && x[1] === m[1]); if (i >= 0) v.marks.splice(i, 1); }
+  else v.marks.push(m);
+  persist(); draw(); renderList();
+};
+document.querySelectorAll('#form input[type=radio]').forEach(e => e.onchange = () => { st()[e.name] = e.value; persist(); renderList(); });
+$('covers').oninput = () => { st().covers = $('covers').value; persist(); };
+$('note').oninput = () => { st().note = $('note').value; persist(); };
+$('clear').onclick = () => { if (confirm('Remove every click on this stack?')) { st().marks = []; st().history = []; persist(); draw(); renderList(); } };
+$('wipe').onclick = () => { if (confirm('Delete all your saved clicks and answers from this browser? Export first if you want to keep them.')) { localStorage.removeItem(keyFor(me.counter)); location.reload(); } };
+window.addEventListener('resize', () => { if (me) draw(); });
+function exportJson() {
+  const out = { tool: TOOL, photos: DATA.map(p => ({ photo: p.photo, sha256_photo: p.sha256_photo })), counter: me.counter, session: me.session,
+    started: me.started, exported: new Date().toISOString(), stacks: stacks.map(s => { const v = state[s.photo + ':' + s.id];
+      return { photo: s.photo, stack: s.id, layers: v.confidence === 'cannot' ? null : v.marks.length, marks: [...v.marks].sort((a, b) => a[1] - b[1]),
+        top_row: v.top_row, bottom_row: v.bottom_row, top: v.top, bottom: v.bottom, covers: v.covers, other_tray: v.other_tray,
+        confidence: v.confidence, note: v.note }; }) };
+  const missing = out.stacks.filter(s => !s.confidence).map(s => s.photo + ' ' + s.stack);
+  if (missing.length && !confirm('No answer yet for: ' + missing.join(', ') + '. Export anyway?')) return null;
+  return out;
+}
+$('export').onclick = () => {
+  const out = exportJson(); if (!out) return;
+  const text = JSON.stringify(out, null, 1); $('out').value = text;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  a.download = `manual-${out.counter.replace(/[^A-Za-z0-9_-]+/g, '_')}-${out.exported.slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => alert('Exported. If another person will count in this browser, press "switch counter": they start empty under their own name.'), 300);
+};
+$('copy').onclick = () => { const out = exportJson(); if (!out) return; $('out').value = JSON.stringify(out, null, 1); $('out').select(); navigator.clipboard?.writeText($('out').value); };
+</script>
+</body>
+</html>

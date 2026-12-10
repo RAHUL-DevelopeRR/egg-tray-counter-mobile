@@ -1,0 +1,23 @@
+﻿12-08 18:56:28.142  3298  3352 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(104)] Using the Impeller rendering backend (OpenGLES).
+12-08 18:56:34.534  3298  3298 I flutter : EGGCONN {"family":"ipv6","address":"2606:4700:3036::ac43:a619","tcp_ms":76,"tls_ms":null,"failed_phase":"tcp_connect","error":"SocketException: Connection refused (OS Error: Connection refused, errno = 111), address = egg-tray-counter-api-staging.rahultech72216.workers.dev, port = 57188","won":false,"discarded":false}
+12-08 18:56:34.555  3298  3298 I flutter : EGGCONN {"family":"ipv4","address":"172.67.166.25","tcp_ms":23,"tls_ms":1704,"failed_phase":null,"error":null,"won":true,"discarded":false}
+12-08 18:56:34.561  3298  3298 I flutter : EGGCONN {"family":"ipv6","address":"2606:4700:3036::6815:102a","tcp_ms":25,"tls_ms":null,"failed_phase":"tcp_connect","error":"SocketException: Connection refused (OS Error: Connection refused, errno = 111), address = egg-tray-counter-api-staging.rahultech72216.workers.dev, port = 42516","won":false,"discarded":false}
+12-08 18:56:50.305  3298  3859 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(104)] Using the Impeller rendering backend (OpenGLES).
+12-08 18:56:53.073  3298  3298 I flutter : EGGCONN {"family":"ipv4","address":"172.67.166.25","tcp_ms":34,"tls_ms":199,"failed_phase":null,"error":null,"won":true,"discarded":false}
+12-08 18:58:50.549  3298  3298 I flutter : EGGCONN {"family":"ipv4","address":"172.67.166.25","tcp_ms":95,"tls_ms":540,"failed_phase":null,"error":null,"won":true,"discarded":false}
+12-08 18:59:22.147  3298  3298 I flutter : EGGCONN {"family":"ipv4","address":"172.67.166.25","tcp_ms":71,"tls_ms":546,"failed_phase":null,"error":null,"won":true,"discarded":false}
+12-08 19:02:41.759  3298  3298 I flutter : EGGCONN {"family":"ipv4","address":"104.21.16.42","tcp_ms":29,"tls_ms":253,"failed_phase":null,"error":null,"won":true,"discarded":false}
+12-08 19:02:51.637  3298  3298 I flutter : EGGCONN {"family":"ipv4","address":"104.21.16.42","tcp_ms":188,"tls_ms":523,"failed_phase":null,"error":null,"won":true,"discarded":false}
+12-08 19:18:12.599  3298  3298 I flutter : EGGCONN {"family":"ipv4","address":"172.67.166.25","tcp_ms":25,"tls_ms":529,"failed_phase":null,"error":null,"won":true,"discarded":false}
+12-08 19:19:40.682  3298  3298 I flutter : EGGCONN {"family":"ipv4","address":"172.67.166.25","tcp_ms":41,"tls_ms":545,"failed_phase":null,"error":null,"won":true,"discarded":false}
+12-08 19:19:48.026  3298  3298 I flutter : EGGCONN {"family":"ipv4","address":"172.67.166.25","tcp_ms":60,"tls_ms":584,"failed_phase":null,"error":null,"won":true,"discarded":false}
+12-08 19:21:13.892  3298  3298 I flutter : EGGCONN {"family":"ipv4","address":"172.67.166.25","tcp_ms":44,"tls_ms":499,"failed_phase":null,"error":null,"won":true,"discarded":false}
+12-08 19:21:45.598  3298  3298 I flutter : EGGCONN {"family":"ipv4","address":"172.67.166.25","tcp_ms":25,"tls_ms":580,"failed_phase":null,"error":null,"won":true,"discarded":false}
+12-08 19:21:52.823  3298  3298 I flutter : EGGCONN {"family":"ipv4","address":"172.67.166.25","tcp_ms":87,"tls_ms":537,"failed_phase":null,"error":null,"won":true,"discarded":false}
+12-08 19:23:17.628  3298  3298 I flutter : EGGCONN {"family":"ipv4","address":"172.67.166.25","tcp_ms":35,"tls_ms":505,"failed_phase":null,"error":null,"won":true,"discarded":false}
+12-08 19:23:53.505  3298  3298 I flutter : EGGCONN {"family":"ipv4","address":"172.67.166.25","tcp_ms":58,"tls_ms":547,"failed_phase":null,"error":null,"won":true,"discarded":false}
+12-08 19:24:00.935  3298  3298 I flutter : EGGCONN {"family":"ipv4","address":"172.67.166.25","tcp_ms":95,"tls_ms":527,"failed_phase":null,"error":null,"won":true,"discarded":false}
+12-08 19:25:47.397  3298  3298 I flutter : EGGCONN {"family":"ipv4","address":"172.67.166.25","tcp_ms":27,"tls_ms":516,"failed_phase":null,"error":null,"won":true,"discarded":false}
+12-08 19:26:20.512  3298  3298 I flutter : EGGCONN {"family":"ipv4","address":"172.67.166.25","tcp_ms":95,"tls_ms":681,"failed_phase":null,"error":null,"won":true,"discarded":false}
+12-08 19:26:27.917  3298  3298 I flutter : EGGCONN {"family":"ipv4","address":"172.67.166.25","tcp_ms":75,"tls_ms":701,"failed_phase":null,"error":null,"won":true,"discarded":false}
+12-08 19:28:53.449  3298  3298 I flutter : EGGCONN {"family":"ipv4","address":"104.21.16.42","tcp_ms":81,"tls_ms":517,"failed_phase":null,"error":null,"won":true,"discarded":false}

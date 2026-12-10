@@ -1,0 +1,9 @@
+Scan result
+--
+RETAKE NEEDED
+--
+RETAKE A PHOTO / Declaration (5 × 1) / not compared / • LEFT: shows the same 5 stacks with the same heights as STRAIGHT, so it looks like the front face again; photograph the left side face with the camera after walking around the corner / • RIGHT: shows the same 5 stacks with the same heights as STRAIGHT, so it looks like the front face again; photograph the right side face with the camera after walking around the corner / • LEFT: no full height for the hidden stacks: the stacking rule needs two stacks read cleanly at one height on two different faces, one of them a back corner; retake this side closer, with the back corner stack whole in the frame (check=no_rule_height) / Counted trays are read top to floor on photographed faces. Hidden stacks are set to the block's full height by the farm's stacking rule (partial stacks stand only on the photographed faces, the back row is full, no inside place is empty); they are not seen and not counted. A top view checks holes and step-ups, never counts. A depth over one stack rests on the declared block size.
+--
+RECORD MANUAL COUNT
+--
+LEFT: shows the same 5 stacks with the same heights as STRAIGHT, so it looks like the front face again; photograph the left side face with the camera after walking around the corner
