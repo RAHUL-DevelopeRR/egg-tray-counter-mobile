@@ -1246,6 +1246,22 @@ class BlockResult {
           .map((c) {
             final m = c as Map<String, dynamic>;
             final reason = m['reason']?.toString() ?? fallback;
+            if (m['cell'] case [final int x, final int y]
+                when reason.startsWith('corner height differs between ') ||
+                    reason.startsWith('height differs between ')) {
+              final views = [
+                for (final (field, name) in const [
+                  ('straight_layers', 'front'),
+                  ('left_layers', 'left'),
+                  ('right_layers', 'right'),
+                ])
+                  if (m[field] case final int count) '$name photo $count',
+              ];
+              if (views.length >= 2) {
+                return 'Row ${y + 1} from front, stack ${x + 1} from left '
+                    'has conflicting layer counts (${views.join(', ')}).';
+              }
+            }
             final extras = m.entries
                 .where((e) => e.key != 'reason')
                 .map((e) => '${e.key}=${e.value}')

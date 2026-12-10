@@ -75,6 +75,10 @@ class _ElevatedTapGridState extends State<ElevatedTapGrid> {
   };
 
   void _done() {
+    if (_taps.cells.isEmpty) {
+      widget.onSkip();
+      return;
+    }
     if (!_taps.fitsUpload) {
       setState(
         () => _error =

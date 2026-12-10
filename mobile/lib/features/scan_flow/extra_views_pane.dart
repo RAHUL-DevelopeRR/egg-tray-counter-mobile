@@ -10,6 +10,7 @@ class ExtraViewsPane extends StatefulWidget {
   const ExtraViewsPane({
     super.key,
     required this.session,
+    required this.onDeclareSize,
     required this.onCorner,
     required this.onElevated,
     required this.onEditTaps,
@@ -18,6 +19,7 @@ class ExtraViewsPane extends StatefulWidget {
   });
 
   final ScanSession session;
+  final VoidCallback onDeclareSize;
 
   /// Take (or retake) the CORNER photo from `front_left` or `front_right`.
   final ValueChanged<String> onCorner;
@@ -50,11 +52,21 @@ class _ExtraViewsPaneState extends State<ExtraViewsPane> {
         ),
         const SizedBox(height: 8),
         Text(
-          'The three required photos are done. These photos are optional; '
-          'they can settle the block size and the stacks the faces cannot '
-          'show.',
+          'You can add photos before uploading this block.',
           style: theme.textTheme.bodySmall,
         ),
+        if (widget.session.declaration == null) ...[
+          const SizedBox(height: 8),
+          const Text(
+            'For a block more than one stack deep, enter its width and depth '
+            'so the app can build the grid.',
+          ),
+          OutlinedButton(
+            key: const ValueKey('extras-declare-size'),
+            onPressed: widget.onDeclareSize,
+            child: const Text('ENTER BLOCK SIZE'),
+          ),
+        ],
         const SizedBox(height: 12),
         Card(
           child: Padding(

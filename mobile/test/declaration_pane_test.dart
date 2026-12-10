@@ -247,6 +247,26 @@ void main() {
   });
 
   group('optional extra photos', () {
+    testWidgets('saving an empty elevated reading keeps just the photo', (
+      tester,
+    ) async {
+      _tall(tester);
+      var skipped = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ElevatedTapGrid(
+              onDone: (_) => fail('An untouched grid must not be submitted'),
+              onSkip: () => skipped = true,
+            ),
+          ),
+        ),
+      );
+      await _tap(tester, 'taps-size-done');
+      await _tap(tester, 'taps-done');
+      expect(skipped, isTrue);
+    });
+
     testWidgets('both extras are offered; the corner side is chosen; upload '
         'never waits for them', (tester) async {
       _tall(tester);
@@ -254,10 +274,12 @@ void main() {
       final corners = <String>[];
       var elevated = 0;
       var uploads = 0;
+      var sizeRequests = 0;
       Widget pane() => MaterialApp(
         home: Scaffold(
           body: ExtraViewsPane(
             session: session,
+            onDeclareSize: () => sizeRequests++,
             onCorner: corners.add,
             onElevated: () => elevated++,
             onEditTaps: () {},
@@ -267,6 +289,8 @@ void main() {
         ),
       );
       await tester.pumpWidget(pane());
+      await _tap(tester, 'extras-declare-size');
+      expect(sizeRequests, 1);
       expect(find.text('Add a CORNER photo (optional)'), findsOneWidget);
       expect(find.text('Add an ELEVATED photo (optional)'), findsOneWidget);
       await _tap(tester, 'extras-upload');

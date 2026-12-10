@@ -363,6 +363,7 @@ class _ScanFlowScreenState extends State<ScanFlowScreen> {
         _FlowPhase.extras => ExtraViewsPane(
           key: ValueKey('${_session.scanId}-extras'),
           session: _session,
+          onDeclareSize: () => setState(() => _phase = _FlowPhase.declaration),
           onCorner: (side) => _takeExtra(ExtraView.corner, side: side),
           onElevated: () => _takeExtra(ExtraView.elevated),
           onEditTaps: () => setState(() {
@@ -394,7 +395,10 @@ class _ScanFlowScreenState extends State<ScanFlowScreen> {
             _session.setElevatedTaps(taps);
             _phase = _FlowPhase.extras;
           }),
-          onSkip: () => setState(() => _phase = _FlowPhase.extras),
+          onSkip: () => setState(() {
+            _session.setElevatedTaps(null);
+            _phase = _FlowPhase.extras;
+          }),
         ),
         _FlowPhase.processing =>
           _failure != null

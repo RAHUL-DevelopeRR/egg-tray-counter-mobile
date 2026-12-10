@@ -805,6 +805,8 @@ class BlockPanel extends StatelessWidget {
                 height: 220,
                 child: CustomPaint(painter: BlockPainter(block)),
               ),
+              if (_stackProfile(block) case final profile?)
+                _Row(profile.direction, profile.heights),
               if (gridModel)
                 Text(
                   'Grid model from photos, not a point cloud or measured mesh.',
@@ -1163,6 +1165,31 @@ class _RuleProvisionalPanel extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Read a single line of stacks in physical order, using the painter's
+/// evidence labels so disputed and assumed heights stay identifiable.
+({String direction, String heights})? _stackProfile(BlockResult block) {
+  final width = block.gridWidth;
+  final depth = block.gridDepth;
+  final alongDepth = width == 1 && depth > 1;
+  if (!alongDepth && !(depth == 1 && width > 1)) return null;
+  final length = alongDepth ? depth : width;
+  final cells = block.evidence;
+  final labels = <int, String>{};
+  for (final cell in cells) {
+    final position = alongDepth ? cell.y : cell.x;
+    if ((alongDepth ? cell.x : cell.y) != 0 ||
+        position < 0 || position >= length || labels.containsKey(position)) {
+      return null;
+    }
+    labels[position] = cell.evidenceClass.empty ? '0' : cellLook(cell).label ?? '?';
+  }
+  if (labels.length != length) return null;
+  return (
+    direction: alongDepth ? 'Front to back (layers)' : 'Left to right (layers)',
+    heights: [for (var i = 0; i < length; i++) labels[i]!].join(' → '),
+  );
 }
 
 class _Row extends StatelessWidget {

@@ -2,9 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:egg_tray_counter/app/app_version.dart';
+import 'package:egg_tray_counter/features/capture/guided_capture_pane.dart';
 import 'package:egg_tray_counter/features/home/home_screen.dart';
 import 'package:egg_tray_counter/features/scan_flow/scan_flow_screen.dart';
 import 'package:egg_tray_counter/models/capture_view.dart';
+import 'package:egg_tray_counter/models/extra_capture.dart';
 import 'package:egg_tray_counter/models/scan_result.dart';
 import 'package:egg_tray_counter/models/scan_session.dart';
 import 'package:egg_tray_counter/services/api_client.dart';
@@ -762,6 +764,74 @@ void main() {
       expect(declared['occupancy'], 'unknown');
       expect(declared['operator'], 'OP7');
       expect(declared['declared_at'], endsWith('Z'));
+    });
+
+    testWidgets('a skipped size can be supplied with the same guided photos '
+        'before upload', (tester) async {
+      tallView(tester);
+      final messenger = tester.binding.defaultBinaryMessenger;
+      for (final name in ['method', 'accelerometer', 'gyroscope']) {
+        final channel = MethodChannel('dev.fluttercommunity.plus/sensors/$name');
+        messenger.setMockMethodCallHandler(channel, (_) async => null);
+        addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      }
+      final server = FakeServer({
+        'GET /health': [reply(jobsHealth)],
+        'POST /v1/scans/count': [countReply()],
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ScanFlowScreen(
+            cameras: const [],
+            settings: _Settings(),
+            history: history,
+            pendingScans: pending,
+            clientFor: clientFor(server),
+          ),
+        ),
+      );
+      Future<void> press(String key) async {
+        final button = find.byKey(ValueKey(key));
+        await tester.ensureVisible(button);
+        await tester.tap(button);
+        await tester.pump();
+      }
+
+      final pane = tester.widget<GuidedCapturePane>(
+        find.byType(GuidedCapturePane),
+      );
+      final session = pane.session;
+      final photo = '${dir.path}/block.png';
+      for (final face in CaptureView.values) {
+        session.setPath(face, photo);
+      }
+      pane.onComplete(session);
+      await tester.pump();
+      await press('declare-skip');
+      // Stand in for camera captures with the local photo fixture.
+      session.setExtra(ExtraView.corner, photo, side: kCornerFrontLeft);
+      session.setExtra(ExtraView.elevated, photo);
+      await press('extras-declare-size');
+      for (final key in ['decl-x-plus', 'decl-x-plus', 'decl-y-plus', 'decl-y-plus']) {
+        await press(key);
+      }
+      await press('declare-continue');
+      expect(find.byKey(const ValueKey('extras-declare-size')), findsNothing);
+      await press('edit-taps');
+      await press('taps-done');
+      expect(server.requests, isEmpty);
+      await pressAndWaitForResult(tester, 'extras-upload');
+      final parts = multipartParts(
+        server.calls('POST /v1/scans/count').single.body!,
+      );
+      final size = jsonDecode(parts.fields['block_declaration']!) as Map<String, dynamic>;
+      expect([size['x'], size['y']], [3, 3]);
+      expect(parts.fields['scan_id'], session.scanId);
+      expect(
+        parts.files.keys,
+        containsAll(['left', 'right', 'straight', 'corner', 'elevated']),
+      );
+      expect(parts.fields.containsKey('elevated_taps'), isFalse);
     });
 
     testWidgets('SKIP DECLARATION uploads without one', (tester) async {

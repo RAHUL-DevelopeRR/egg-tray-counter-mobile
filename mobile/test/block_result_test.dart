@@ -170,6 +170,37 @@ void _tall(WidgetTester tester) {
 }
 
 void main() {
+  testWidgets('stack profile keeps physical order and exposes a disputed front reading', (tester) async {
+    for (final disputed in [false, true]) {
+      final block = BlockResult.fromJson({
+        ..._block(),
+        'width': 1, 'depth': 2, 'cells': [],
+        'grid': [
+          [_gridCell(0, 1, 'verified', z: 8)],
+          [_gridCell(0, 0, disputed ? 'conflict' : 'verified', z: disputed ? null : 4)],
+        ],
+        'status': disputed ? 'conflict' : 'estimated',
+        'total_trays': disputed ? null : 12,
+        'observed_trays': disputed ? 8 : 12,
+        'total_eggs': null,
+        'conflicts': [
+          if (disputed) {
+            'reason': 'corner height differs between STRAIGHT and LEFT',
+            'cell': [0, 0], 'straight_layers': 13, 'left_layers': 4, 'right_layers': 4,
+          },
+        ],
+      });
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(body: SingleChildScrollView(child: BlockPanel(block: block))),
+      ));
+      expect(find.text('Front to back (layers)'), findsOneWidget);
+      expect(find.text(disputed ? '? → 8' : '4 → 8'), findsOneWidget);
+      if (disputed) {
+        expect(find.textContaining('front photo 13, left photo 4, right photo 4'), findsOneWidget);
+      }
+    }
+  });
+
   test('older server without block leaves block null', () {
     expect(ScanResult.fromJson(_scan()).block, isNull);
   });
