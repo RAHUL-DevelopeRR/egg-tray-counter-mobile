@@ -120,3 +120,7 @@ Approved by the user on 3 Dec 2026 ("Yes, build it now"). `grid_contract` stays 
   0.90 and shallower are often missed, and one or two far boxes above a partial are never seen (`STEP_MIN_PART` 3).
 - **Compatibility:** app 0.7.0+31 shows "TOTAL WITHHELD: the readings disagree; retake the named face" and RETAKE
   STRAIGHT; checked by `worker_070_compat_test.dart` on `fr13_stepped_withheld.json` (a real answer of this build).
+- **Deployed, 10 Dec 2026:** this guard is live on staging as `worker-0.7.4` (Cloudflare version `19362f11`), with the
+  user's OK to deploy. `PIPELINE_VERSION` is `worker-0.7.4` (not `worker-0.7.0` as written above); `grid_contract`
+  stays `"0.7.0"` and the fingerprint version stays 3. The threshold values and the wording still await the user's
+  confirmation.

@@ -1,5 +1,66 @@
 # Progress
 
+## 2026-12-10 — Committed, pushed, and staging deployed: Worker 0.7.4 = 0.7.3 + Phase 1b guard (Claude Code, `rollout/0.4.12-staging`)
+
+**Approvals (the user's words).**
+- "First commit push and deploy."
+- "Check now whether the git  is installed, and commit push and deploy".
+- Deploy means **staging only**; production was not touched.
+- In an earlier session the ecc plugin's hooks blocked every command until Git for Windows (Git Bash) was installed
+  and a new session started.
+
+**Changed.**
+- **Version label.** `PIPELINE_VERSION` became `worker-0.7.4`: the recovered 0.7.3 plus the 3 Dec Phase 1b
+  stepped-column guard, so staging no longer reports "0.7.3" for different code.
+  - Only the label changed; the job fingerprint (version 3) does not include it.
+  - `grid.test.mjs`'s pin was updated, with the reason beside it.
+- **Commits** on `rollout/0.4.12-staging`:
+  - `7095812` Worker 0.7.4, guard, tests, contract note, app fixtures;
+  - `342d385` app source edits of 7–8 Dec;
+  - `05834bc` the 7–10 Dec reports, Dec_8_plan.md, status files (146 files, 37.6 MB, mostly photos).
+- **Secret scan before committing:** the staging admin token was checked against every file without being printed,
+  with 0 matches; pattern hits were prose only.
+- **Pushed:** `43f7ff9..05834bc`; `git ls-remote` equals local.
+- **Staging deploy:** `npx wrangler deploy --env staging` gave version **`19362f11-17cb-4b2f-b07d-5a4a33f19cbf`**
+  (2026-12-10 05:40:10 UTC), replacing `2eeb4307`.
+
+**Verified (measured, local, before the deploy).**
+- **Worker tests:** `npm test` 375 tests, 346 pass, 0 fail, 29 todo; dist SHA-256 prefix `fccffd19`, reports
+  worker-0.7.4.
+- **Dry run:** `wrangler deploy --env staging --dry-run` showed `AUTH_MODE` observe, `STATE_PREFIX`
+  `state/staging/`, `MODEL_ID` projec-mutta/2, `CONFIDENCE` 35, `OVERLAP` 50.
+- **App tests:** `flutter test` 265 passed, 1 failed. The failure is the known intermittent
+  `pending_scan_test.dart` relaunch test; it passed 13/13 twice when re-run alone. Analyzer clean.
+- **Compatibility:** `worker_070_compat_test.dart` 6/6. App 0.7.0+31 shows the guard's answer as "TOTAL WITHHELD …
+  retake the named face". The phones run 0.7.1+32; its binary was not tested against a guard answer, but no new
+  status is involved.
+
+**After the deploy.**
+- `wrangler deployments list --env staging`: 100% `19362f11`. Production: 100% `4c1480e6`, unchanged.
+- `/health`: `auth_mode` observe. `/ready`: `projec-mutta/2`. The admin route accepted the stored admin token (200).
+
+**Not yet decided by the user.**
+- The guard's threshold values (`STEP_SCALE` 0.98, `STEP_MIN_PART` 3, `STEP_MIN_Z` 5, `STEP_PAIR_Z` 3) and its retake
+  wording. They are live on staging as built.
+
+**Versions now.**
+- Worker source 0.7.4 at `7095812`; staging `19362f11` (0.7.4); production `4c1480e6`.
+- App source 0.7.0+31 + edits at `342d385`; Redmi and emulator app 0.7.1+32 (APK SHA-256 `DACCABEE…564B`).
+- Model `projec-mutta/2`.
+
+**Paid calls:** 0.
+
+**Known wrong cases** (CLAUDE.md §4): unchanged, plus the one-layer tie-break case (11 for 12 [S]). The guard narrows
+FR13 only where the width step is visible.
+
+**Next.** As in DEBUG-AND-PLAN.md:
+1. The message fixes, offline.
+2. The decision on a declared depth of 1.
+3. The capture card.
+4. The blind human tally.
+5. A small physically counted test block, scanned live.
+6. The guard thresholds and wording, for the user to confirm.
+
 ## 2026-12-08 — Debug of the five emulator scans, end to end; what went wrong; plan (Claude Code, `rollout/0.4.12-staging`)
 
 The user asked to debug the scans end to end: how the model labelled the photos, what happened, what went wrong,
