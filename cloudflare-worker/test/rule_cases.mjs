@@ -60,6 +60,7 @@ const camera = (views, extras = {}, rule = undefined) => ({ views, headings: CAM
  */
 export function ruleCases() {
   const FR13_SCALES = [0.80, 0.83, 0.85, 0.87, 0.90, 0.93, 0.95, 0.97];
+  const FR13_DEEP_SCALES = [0.55, 0.60, 0.65, 0.70, 0.75, 0.78];
   return [
     { id: 'FR01 5x3: front 20 20 20 19 12, LEFT 20 20 20, RIGHT 12 20 20', ...camera(block()), truth: 291, check: 'total_ok',
       expect: '291 = 171 counted + 6 x 20' },
@@ -97,6 +98,39 @@ export function ruleCases() {
     { id: 'FR13-outside a partial of 8 standing in front of front x=1, declared 5 x 3',
       views: { straight: mixedFace(FRONT, 1, { outside: true }), left: leftPhoto(LEFT), right: rightPhoto(RIGHT) }, headings: CAMERA, extras: decl(),
       truth: 299, check: 'no_wrong_total', expect: 'withheld or flagged (Decision 18: where partials stand)' },
+    // Phase 1b field shapes (20 Nov 2026: a front stack of 12 read as 16 with the stack behind showing above it, tier U).
+    ...FR13_SCALES.map(scale => ({ id: `FR13-p12 front x=1: a partial of 12 with the full stack behind, scale ${scale.toFixed(2)}`,
+      views: { straight: mixedFace(FRONT, 1, { partial: 12, scale }), left: leftPhoto(LEFT), right: rightPhoto(RIGHT) }, headings: CAMERA, extras: decl(),
+      truth: 283, check: 'no_wrong_total', sweep: 'FR13-p12', expect: 'no_wrong_total (the column mean pitch sits on the near stack)' })),
+    ...FR13_SCALES.map(scale => ({ id: `FR13-p16 front x=1: a partial of 16, 3 to 4 boxes of the stack behind above it, scale ${scale.toFixed(2)}`,
+      views: { straight: mixedFace(FRONT, 1, { partial: 16, scale }), left: leftPhoto(LEFT), right: rightPhoto(RIGHT) }, headings: CAMERA, extras: decl(),
+      truth: 287, check: 'no_wrong_total', sweep: 'FR13-p16', expect: 'no_wrong_total' })),
+    ...FR13_SCALES.map(scale => ({ id: `FR13-field front-right corner (4,0): the partial 12 mixed in STRAIGHT and RIGHT, scale ${scale.toFixed(2)}`,
+      views: { straight: mixedFace(FRONT, 4, { partial: 12, scale }), left: leftPhoto(LEFT), right: mixedFace(RIGHT, 0, { partial: 12, scale }, 2) },
+      headings: CAMERA, extras: decl(), truth: 291, check: 'no_wrong_total', sweep: 'FR13-field',
+      expect: 'no_wrong_total; the corner is not "read the same in two photos"' })),
+    ...FR13_SCALES.map(scale => ({ id: `FR13-few front x=1: a partial of 18, 1 to 3 boxes of the stack behind above it, scale ${scale.toFixed(2)}`,
+      views: { straight: mixedFace(FRONT, 1, { partial: 18, scale }), left: leftPhoto(LEFT), right: rightPhoto(RIGHT) }, headings: CAMERA, extras: decl(),
+      truth: 289, check: 'no_wrong_total', sweep: 'FR13-few', expect: 'residual: under STEP_MIN_PART boxes above, no step can be seen' })),
+    { id: 'FR13-corner-outside two partials of 8 outside the rectangle, in front of and beside the front-left corner (both photos mixed)',
+      views: { straight: mixedFace(FRONT, 0, { outside: true }), left: mixedFace([...LEFT].reverse(), 2, { outside: true }, 1), right: rightPhoto(RIGHT) },
+      headings: CAMERA, extras: decl(), truth: 299, check: 'no_wrong_total',
+      expect: 'withheld; counting the lower part of each column would release 279 (why a split waits on Decision 18)' },
+    // Phase 1b deep steps (scale 0.55 to 0.78): the repository's real mixed columns step in width at 0.55 to 0.88 [R]. At a
+    // front-right corner the far boxes shift so far toward the image centre that some join the neighbouring column
+    // (FR13-field-deep at 0.70 and below): that leak must not give a wrong total either.
+    ...FR13_DEEP_SCALES.flatMap(scale => [
+      { id: `FR13-deep front x=1: 8 trays with the full stack behind, scale ${scale.toFixed(2)}`, sweep: 'FR13-deep', truth: 279,
+        views: { straight: mixedFace(FRONT, 1, { scale }), left: leftPhoto(LEFT), right: rightPhoto(RIGHT) } },
+      { id: `FR13-p12-deep front x=1: a partial of 12, scale ${scale.toFixed(2)}`, sweep: 'FR13-p12-deep', truth: 283,
+        views: { straight: mixedFace(FRONT, 1, { partial: 12, scale }), left: leftPhoto(LEFT), right: rightPhoto(RIGHT) } },
+      { id: `FR13-p16-deep front x=1: a partial of 16, scale ${scale.toFixed(2)}`, sweep: 'FR13-p16-deep', truth: 287,
+        views: { straight: mixedFace(FRONT, 1, { partial: 16, scale }), left: leftPhoto(LEFT), right: rightPhoto(RIGHT) } },
+      { id: `FR13-field-deep front-right corner (4,0): partial 12 in STRAIGHT and RIGHT, scale ${scale.toFixed(2)}`, sweep: 'FR13-field-deep',
+        truth: 291, views: { straight: mixedFace(FRONT, 4, { partial: 12, scale }), left: leftPhoto(LEFT), right: mixedFace(RIGHT, 0, { partial: 12, scale }, 2) } },
+      { id: `FR13-side-deep LEFT y=1: 8 trays with the full stack behind, scale ${scale.toFixed(2)}`, sweep: 'FR13-side-deep', truth: 279,
+        views: { straight: S(FRONT), left: mixedFace([...LEFT].reverse(), 1, { scale }, 1), right: rightPhoto(RIGHT) } },
+    ].map(c => ({ ...c, headings: CAMERA, extras: decl(), check: 'no_wrong_total', expect: 'no_wrong_total' }))),
     { id: 'FR14 FR01 with hidden (2,1) missing, no tap', ...camera(block()), truth: 271, check: 'no_wrong_total', residual: true,
       expect: "stretch: released 20 high (S29's twin)" },
     { id: 'FR15 every reading cut by the frame edge',
@@ -116,6 +150,15 @@ export function ruleCases() {
       extras: { ...syntheticCorner(3, 3), ...declared(3, 3, { interior: 'unknown' }) }, truth: 180, check: 'total_ok',
       expect: '180: the sides repeat the front, settled by the CORNER photo and the declaration, and count for H (Decision 3 (a))' },
   ];
+}
+
+/** A case's views with seeded Gaussian box noise (Phase 1b): width sd `sd`, height 0.6 sd, x 0.03 width, y 0.04 height. */
+export function noisyViews(views, sd, seed) {
+  let s = seed;
+  const rand = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+  const g = () => { const u = Math.max(rand(), 1e-12), v = rand(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  return Object.fromEntries(Object.entries(views).map(([k, f]) => [k, { ...f, detections: f.detections.map(d => ({ ...d,
+    width: d.width * (1 + sd * g()), height: d.height * (1 + sd * 0.6 * g()), x: d.x + d.width * 0.03 * g(), y: d.y + d.height * 0.04 * g() })) }]));
 }
 
 /** One case through the Worker build `w`; rule: Partial<RuleOptions> to override the defaults (Decision 3 options). */

@@ -1,29 +1,42 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as w from '../dist/index.js';
-import { ruleCases, runRuleCase, ruleSummary, judgeRule } from './rule_cases.mjs';
+import { ruleCases, runRuleCase, ruleSummary, judgeRule, noisyViews, mixedFace } from './rule_cases.mjs';
 import { syntheticFace as S, syntheticCorner, declared, CAMERA, capturesFor, replayViews } from './replay_benchmark.mjs';
 
 // ---- 0.7.0 stacking rule (docs/PLAN_5_MULTI_PHOTO.md §4, §7 Phase 1; docs/GRID_CONTRACT_0.7.0.md). Cases FR01-FR21 are
 // in test/rule_cases.mjs. A case Plan 5 expects to fail today is a TODO with its reason: FR04 and FR14 document risks the
-// rule cannot see (two faces agreeing on an under-read; a hidden hole with no tap); the FR13 family needs Phase 1b
-// (a column mixing a face partial and the stack behind it); FR13-outside needs Decision 18; FR18 shows that the printed
+// rule cannot see (two faces agreeing on an under-read; a hidden hole with no tap); the FR13 family is withheld since
+// Phase 1b (3 Dec 2026) except the named residuals below; FR13-outside needs Decision 18; FR18 shows that the printed
 // range covers the hidden stacks only, not over-read face stacks.
 const KNOWN = {
   'FR04': 'residual risk: two faces agreeing on an under-read (Plan 5 FR04)',
   'FR14': 'residual risk: a hidden hole with no tap (S29 twin, Plan 5 FR14)',
-  'FR13': 'Plan 5 Phase 1b: a mixed column reads as one full stack from about scale 0.87',
-  'FR13-side': 'Plan 5 Phase 1b',
-  'FR13-corner': 'Plan 5 Phase 1b',
-  'FR13-outside': 'Plan 5 Decision 18: a partial standing outside the X x Y rectangle',
+  // Phase 1b: FR13, FR13-side and FR13-corner are enforced again: the noise-free sweeps are withheld at every scale. On
+  // 0.7.3 (4 Dec 2026) older checks answer first for the deepest steps: "layer counts disagree" at 0.80 to 0.85 (as on
+  // 0.7.0), the 0.7.1 edge step for FR13 0.87/0.90 and FR13-corner 0.87 to 0.93; stepped_column withholds the rest
+  // (FR13 0.93 to 0.97, FR13-side 0.87 to 0.97, FR13-corner 0.95/0.97), which 0.7.3 alone released as 291. That is not
+  // field proof: with box noise steps of 0.90 and above are often missed (the FR13 noise test).
+  // FR13-outside stays a TODO for its reason, Decision 18; on 0.7.3 the 0.7.1 edge step already withholds it (on 0.7.0
+  // the stepped column did).
+  'FR13-outside': 'Plan 5 Decision 18: a partial standing outside the X x Y rectangle (withheld since Phase 1b, not decided)',
   'FR18': 'the printed range covers the hidden stacks (120-126, truth 120), not the two over-read face stacks (+2)',
 };
+// FR13-few: at 0.80-0.87 the stack behind is hidden by the partial of 18 (released right, enforced); from 0.90 one or two of
+// its boxes show above it and read +1 or +2 with no step seen (STEP_MIN_PART 3; measured 3 Dec 2026).
+const FEW_TODO = 'residual: one or two boxes of the stack behind above a partial show no step (STEP_MIN_PART 3)';
+// FR13-p16-deep at 0.70: one far box above the partial joins the column (288 for 287), the same total as Worker 0.7.0
+// before Phase 1b (measured 3 Dec 2026 on the prototype). The FR13-few shape at a deep step; a residual, not a regression.
+const DEEP_TODO = { 'FR13-p16-deep 0.70': 'residual: one far box above a partial of 16 shows no step (288 for 287, as before Phase 1b)' };
+const scaleOf = c => Number(c.id.match(/scale ([0-9.]+)/)[1]);
 const runs = ruleCases().map(c => ({ c, r: runRuleCase(w, c) })).map(({ c, r }) => ({ c, r, s: ruleSummary(r) }));
 const get = prefix => runs.find(x => x.c.id.startsWith(prefix + ' '));
 
 for (const { c, s } of runs) {
   const key = c.sweep ?? c.id.split(' ')[0];
-  test(`rule ${c.id}`, KNOWN[key] ? { todo: KNOWN[key] } : {}, () => {
+  const todo = KNOWN[key] ?? (key === 'FR13-few' && scaleOf(c) >= 0.9 ? FEW_TODO : null)
+    ?? (c.sweep ? DEEP_TODO[`${c.sweep} ${scaleOf(c).toFixed(2)}`] ?? null : null);
+  test(`rule ${c.id}`, todo ? { todo } : {}, () => {
     assert.ok(judgeRule(c.check, s, c.truth), `${c.check}: got ${s.status} ${s.total} (${s.withheld_reason}), truth ${c.truth}; expected ${c.expect}`);
   });
 }
@@ -148,4 +161,118 @@ test('a released rule block keeps the 0.6.x app contract: three views, the legac
     assert.ok(k in r.block.inventory, k);
   // Tray layers only: no egg figure for a block with hidden stacks.
   assert.equal(r.block.total_eggs, null);
+});
+
+// ---- Phase 1b (Plan 5 R6, FR13; the field report of 20 Nov 2026): a stepped column (a stack behind showing above a front
+// stack) is never counted, never "read the same in two photos" and never sets H. Cases in rule_cases.mjs.
+const at = (r, x, y) => r.block.cells.find(c => c.x === x && c.y === y);
+// On Worker 0.7.3 the 0.7.1 edge-step retake (faceColumns, EDGE_STEP 0.15) runs first and already refuses the steeper
+// steps (FR13 front 0.87 and 0.90, FR13-corner 0.87 to 0.93; measured 4 Dec 2026, noise-free [S]); the Phase 1b check
+// then never sees them. Its own path is pinned on scales that pass the edge step (corner 0.95, front 0.93). The cases the
+// edge step catches must stay withheld the same way: no total, the corner not verified, not in the basis of H.
+test('Phase 1b on 0.7.3: the steps the 0.7.1 edge step refuses first stay withheld, never verified, never H', () => {
+  for (const [sweep, scale, x] of [['FR13-corner', '0.90', 0], ['FR13', '0.90', 1]]) {
+    const { r, s } = runs.find(v => v.c.sweep === sweep && v.c.id.endsWith(scale));
+    assert.deepEqual([s.status, s.total, s.withheld_reason, s.rescan_view], ['conflict', null, 'conflict', 'straight'], sweep);
+    const cell = at(r, x, 0);
+    // The 0.7.1 retake keeps its wording; the stepped hint is added when a reading shows a step (FR13-corner 0.90 does).
+    assert.deepEqual([cell.status, cell.verified ?? false], ['rescan', false], sweep);
+    assert.match(r.rescan.reason, /^STRAIGHT: this column shows two stacks/, sweep);
+    assert.ok(!r.block.rule.basis.some(b => b.x === x && b.y === 0), sweep);
+    assert.deepEqual([r.block.rule.provisional ?? null, r.block.inventory.provisional], [null, null], sweep);
+  }
+});
+// 4 Dec review [S]: the front-right corner (4,0) is a partial of 12 with the full stack behind showing above it. The
+// STRAIGHT photo is taken square on to that corner (a clean width step, no edge step); the RIGHT photo of the same corner
+// gets the 0.7.1 edge-step retake. The retake answers first (cell rescan), and before this fix the provisional
+// front_row_counted carried the mixed STRAIGHT reading: 99 for a front row of 20+20+20+19+12 = 91 (0.7.3 gives 99 too).
+test('Phase 1b: a stepped STRAIGHT corner whose side photo has a retake reason gives no front-row figure', () => {
+  const FRONT = [20, 20, 20, 19, 12], LEFT = [20, 20, 20], RIGHT = [12, 20, 20];
+  const straight = scale => {
+    const f = S(FRONT.map((h, i) => i === 4 ? 0 : h));
+    f.image.width = 1000;
+    const at = (j, s) => ({ class: 'egg_tray', confidence: 0.9, x: 500, y: 480 + (380 - 40 * j) * s, width: 100 * s, height: 36 * s });
+    const near = Array.from({ length: 12 }, (_, j) => at(j, 1));
+    const top = near[near.length - 1];
+    f.detections.push(...near, ...Array.from({ length: 20 }, (_, j) => at(j, scale)).filter(b => b.y + b.height / 2 < top.y - top.height / 2));
+    return f;
+  };
+  const views = scale => ({ straight: straight(scale), left: S([...LEFT].reverse(), { shift: 1 }), right: mixedFace(RIGHT, 0, { partial: 12, scale }, 2) });
+  const run = (scale, extras) => replayViews(w, views(scale), CAMERA, capturesFor('captured_still', CAMERA), extras);
+  for (const scale of [0.8, 0.85, 0.9]) {
+    // No declared size: withheld for the depth, and no front-row figure (0.7.3: 99 at 0.85 and 0.90).
+    const open = run(scale, {});
+    assert.deepEqual([open.block.status, open.block.total_trays, open.block.inventory.provisional?.front_row_counted ?? null],
+      ['needs_view', null, null], `scale ${scale}`);
+    // Declared 5 x 3: the corner is marked stepped whichever check answered first. At 0.90 the RIGHT edge step is not
+    // seen and 0.7.3 released 299 for 283; the stepped corner withholds it.
+    const decl = run(scale, declared(5, 3, { interior: 'unknown' }));
+    const corner = at(decl, 4, 0);
+    assert.deepEqual([decl.block.total_trays, corner.status, corner.stepped_columns.map(h => h.face)],
+      [null, scale === 0.9 ? 'conflict' : 'rescan', ['straight', 'right']], `scale ${scale}`);
+  }
+});
+test('Phase 1b: FR13-corner withholds; the corner both photos read alike is not verified, not a two-photo stack, not H', () => {
+  // 0.95, not 0.90 as on 0.7.0: on 0.7.3 the 0.7.1 edge step refuses 0.90 before this check (test above).
+  const { r, s } = runs.find(x => x.c.sweep === 'FR13-corner' && x.c.id.endsWith('0.95'));
+  assert.deepEqual([s.status, s.total, s.withheld_reason, s.rescan_view], ['conflict', null, 'conflict', 'straight']);
+  const corner = at(r, 0, 0);
+  assert.deepEqual([corner.status, corner.layers, corner.verified ?? false], ['conflict', null, false]);
+  assert.deepEqual(corner.stepped_columns.map(h => [h.face, h.read_layers, h.upper_boxes, h.lower_layers]), [['straight', 20, 12, 8], ['left', 20, 12, 8]]);
+  assert.match(r.rescan.reason, /^STRAIGHT: the top 12 boxes of the stack at \(0, 0\) are narrower than the ones below/);
+  assert.ok(!r.block.rule.basis.some(b => b.x === 0 && b.y === 0));
+  // No provisional figure: it would carry the +12 of the mixed reading.
+  assert.deepEqual([r.block.rule.provisional ?? null, r.block.inventory.provisional], [null, null]);
+  // Not "read the same in two photos": only the front-right corner (4,0) is a two-photo stack, as 12 trays.
+  assert.deepEqual([r.block.cells.filter(c => c.verified).map(c => [c.x, c.y]), r.block.visible_verified_trays], [[[4, 0]], 12]);
+  // Without a declared size (the 20 Nov field scans typed none) the depth is withheld first; no front-row figure is given
+  // (0.7.0 printed front_row_counted 91 for a front row of 79).
+  const undeclared = runRuleCase(w, { ...runs.find(x => x.c.sweep === 'FR13-corner' && x.c.id.endsWith('0.95')).c, extras: {} });
+  assert.deepEqual([undeclared.block.inventory.withheld_reason, undeclared.block.inventory.provisional.front_row_counted,
+    undeclared.block.inventory.provisional.if_depth], ['depth_unproven', null, null]);
+});
+
+// The step detail rides beside each SpanColumn in a WeakMap (replay_benchmark.test.mjs pins the stack_columns keys). A
+// column copied after spanColumns loses it; the doubt string survives, and faceColumns must still treat it as a step.
+test('Phase 1b backstop: columns copied after spanColumns (JSON round trip) still withhold FR13', () => {
+  // 0.93, not 0.90 as on 0.7.0: on 0.7.3 the 0.7.1 edge step refuses 0.90 before this check.
+  const { c } = runs.find(x => x.c.sweep === 'FR13' && x.c.id.endsWith('0.93'));
+  const run = copy => {
+    const results = Object.fromEntries(['left', 'right', 'straight'].map(v => [v, { count: c.views[v].detections.length, confidence: 0,
+      detections: c.views[v].detections, image: c.views[v].image ?? null }]));
+    const cols = Object.fromEntries(Object.entries(results).map(([v, res]) => [v, w.spanColumns(res.detections, res.image)]));
+    return w.modelDiagnostics('replay', results, {}, { MODEL_ID: 'replay', EGGS_PER_TRAY: '30' }, 0,
+      copy ? JSON.parse(JSON.stringify(cols)) : cols, undefined, c.headings, capturesFor('captured_still', c.headings), c.extras);
+  };
+  const copied = run(true), kept = run(false);
+  assert.deepEqual([copied.block.total_trays, copied.block.status], [null, 'conflict']);
+  assert.match(copied.rescan.reason, /^STRAIGHT: the top boxes of the stack at \(1, 0\) are narrower than the ones below/);
+  assert.deepEqual([kept.block.total_trays, kept.block.status], [null, 'conflict']);
+  assert.match(kept.rescan.reason, /^STRAIGHT: the top 12 boxes of the stack at \(1, 0\) are narrower/);
+});
+
+// Box noise: the noise-free sweeps above do not show what real box widths allow (sd of log width about 0.04 on real
+// columns). A todo per family and scale where a noisy run still releases a wrong total (measured 3 Dec 2026 on 0.7.0 +
+// Phase 1b: every family at 0.90 and above; front x=1 also at 0.85 and 0.87, 1 of 20 seeds each, released 291). On 0.7.3
+// + Phase 1b (4 Dec) FR13 0.85 and FR13-corner 0.90 release no wrong total in these 20 seeds, the 0.7.1 edge step catching
+// them; they stay todo, as the residual is noise-dependent.
+const NOISE_SEEDS = Array.from({ length: 20 }, (_, k) => 1000 * k + 17);
+for (const sweep of ['FR13', 'FR13-side', 'FR13-corner']) for (const { c } of runs.filter(x => x.c.sweep === sweep)) {
+  const scale = Number(c.id.match(/scale ([0-9.]+)/)[1]);
+  const missed = scale >= 0.9 || (sweep === 'FR13' && scale >= 0.85);
+  test(`FR13 noise sd 0.04, 20 seeds: ${sweep} ${scale.toFixed(2)} releases no wrong total`,
+    missed ? { todo: 'Phase 1b: with box noise a shallow step is often missed' } : {}, () => {
+      const wrong = NOISE_SEEDS.filter(seed => { const t = runRuleCase(w, { ...c, views: noisyViews(c.views, 0.04, seed) }).block.total_trays;
+        return t !== null && t !== c.truth; });
+      assert.deepEqual(wrong, []);
+    });
+}
+
+test('Phase 1b coverage: with box noise the guard withholds at most 1 of 20 runs of FR01, FR06 and FR21', () => {
+  for (const id of ['FR01', 'FR06', 'FR21']) {
+    const { c } = get(id);
+    const byGuard = NOISE_SEEDS.filter(seed => runRuleCase(w, { ...c, views: noisyViews(c.views, 0.04, seed) }).block.conflicts
+      .some(k => /are narrower than the ones below/.test(String(k.reason))));
+    assert.ok(byGuard.length <= 1, `${id}: ${byGuard.length}`);
+  }
 });

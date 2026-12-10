@@ -328,3 +328,25 @@ test('the short capture field wins over oversized evidence, so a heading is neve
   assert.equal(result.block.side_check.left.status, 'turned');
   assert.deepEqual([result.views.left.trusted, result.views.right.trusted, result.views.right.capture_source], [true, false, null]);
 });
+
+// Phase 1b: stepped_column, a column whose top boxes are narrower (a stack behind showing above a front stack).
+test('spanColumns: stepped_column for a narrower top part; not for a smooth taper, box noise or two boxes above', () => {
+  const box = (x, y, width, height) => ({ class: 'egg_tray', confidence: 0.9, x, y, width, height });
+  // 8 boxes at width 100, pitch 40 under 12 at 0.9 scale (FR13 shape, x fixed).
+  const stepped = [...Array.from({ length: 8 }, (_, j) => box(300, 860 - 40 * j, 100, 36)),
+    ...Array.from({ length: 12 }, (_, j) => box(300, 540 - 36 * j, 90, 32.4))];
+  assert.ok(spanColumns(stepped)[0].doubts.includes('stepped_column'));
+  // A camera below mid-height: widths shrink 1% per layer upwards, no step.
+  const taper = Array.from({ length: 20 }, (_, j) => box(300, 860 - 40 * j, 100 * (1 - 0.01 * j), 36 * (1 - 0.01 * j)));
+  assert.ok(!spanColumns(taper)[0].doubts.includes('stepped_column'));
+  // Box widths with 4% noise (fixed values, deterministic) and no step.
+  const noise = [3, -5, 1, 6, -2, -4, 2, 5, -6, 0, 4, -3, -1, 6, -5, 2, -2, 3, -4, 1];
+  const noisy = noise.map((n, j) => box(300, 860 - 40 * j, 100 * (1 + n / 100), 36));
+  assert.ok(!spanColumns(noisy)[0].doubts.includes('stepped_column'));
+  // One narrower box on top: the upper part has at least STEP_MIN_PART (3) boxes, so its median is a front box; not seen.
+  const one = [...Array.from({ length: 19 }, (_, j) => box(300, 860 - 40 * j, 100, 36)), box(300, 106, 85, 30)];
+  assert.ok(!spanColumns(one)[0].doubts.includes('stepped_column'));
+  // Two narrower boxes on a noise-free column are seen (2 of the 3 upper boxes set the median); with box noise seldom.
+  const two = [...Array.from({ length: 18 }, (_, j) => box(300, 860 - 40 * j, 100, 36)), box(300, 140, 85, 30), box(300, 106, 85, 30)];
+  assert.ok(spanColumns(two)[0].doubts.includes('stepped_column'));
+});

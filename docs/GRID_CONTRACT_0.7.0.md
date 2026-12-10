@@ -96,3 +96,27 @@ if each rose to H.
 
 Decision 3 (how strict H is) is still the user's call. Phase 1b (a column mixing a face partial with the stack behind)
 and Decision 18 (partials standing outside the X × Y rectangle) are open; see the report's findings.
+
+## 6. Addendum, 3 Dec 2026: Plan 5 Phase 1b, the stepped-column guard (built in the working tree, not deployed)
+
+Approved by the user on 3 Dec 2026 ("Yes, build it now"). `grid_contract` stays `"0.7.0"`, `PIPELINE_VERSION` stays
+`worker-0.7.0`, fingerprint version 3. No new status and no new `withheld_reason`; keys only gain.
+
+- **Doubt `stepped_column`** on `views.*.stack_columns[].doubts`: the column's top part (at least 3 boxes) is narrower
+  than its lower part by a step, not a taper, and the jump is at least 5 standard errors (`STEP_MIN_Z`). No other
+  `stack_columns` key is added.
+- **A stepped column is withheld.** Its cell becomes `status: "conflict"`, `layers: null`; it is never counted, never
+  verified ("read the same in two photos"), never a basis stack for H and never a past-gap hint. One photo with a strong
+  step decides; so do two or more photos of one cell that all show at least a weak step (z ≥ 3). The block comes back
+  `conflict` with `inventory.withheld_reason` `"conflict"` and `rescan.reason` naming the face, e.g. "STRAIGHT: the top
+  12 boxes of the stack at (0, 0) are narrower than the ones below: a stack behind may show above it, so its height
+  cannot be read from this photo; retake this face closer, square on to that stack" (wording not yet approved).
+- **`block.cells[].stepped_columns`** (new, only on such cells): `[{face, read_layers, upper_boxes, lower_layers,
+  width_ratio, step_z}]`. `lower_layers` is a hint, never counted.
+- **`block.rule.options.mixedColumn`**: `"withhold"`, the only value. A value that counts the lower part waits on
+  Decision 18 and the user's OK.
+- **`provisional.front_row_counted`** is null when any cell is stepped (it would carry the stack behind).
+- **The absence of `stepped_column` proves nothing.** With box noise like the repository's real columns, steps of
+  0.90 and shallower are often missed, and one or two far boxes above a partial are never seen (`STEP_MIN_PART` 3).
+- **Compatibility:** app 0.7.0+31 shows "TOTAL WITHHELD: the readings disagree; retake the named face" and RETAKE
+  STRAIGHT; checked by `worker_070_compat_test.dart` on `fr13_stepped_withheld.json` (a real answer of this build).

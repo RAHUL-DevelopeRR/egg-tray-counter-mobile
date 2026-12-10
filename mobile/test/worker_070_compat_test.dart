@@ -173,6 +173,35 @@ void main() {
     expect(['left', 'right'], contains(none.recommendedView));
   });
 
+  // Plan 5 Phase 1b (Worker build of 3 Dec 2026): a stack behind showing above a front corner stack in two photos. The
+  // Worker withholds with the existing generic 'conflict' reason and names the face; app 0.7.0+31 needs no change.
+  testWidgets('a stepped column (a stack behind above a front stack) is '
+      'withheld with the face named, never a total', (tester) async {
+    final result = _load('fr13_stepped_withheld.json');
+    final block = result.block!;
+    expect([block.gridContract, block.status, block.totalTrays],
+        ['0.7.0', 'conflict', null]);
+    expect(block.inventory!.withheldReason, 'conflict');
+    expect(block.provisional, isNull);
+    expect(result.recommendedView, 'straight');
+    expect(
+      result.rescanReason,
+      startsWith('STRAIGHT: the top 12 boxes of the stack at (0, 0) are '
+          'narrower than the ones below'),
+    );
+    await _pump(tester, result);
+    expect(tester.takeException(), isNull);
+    expect(
+      _textOf(tester, 'total-withheld'),
+      'TOTAL WITHHELD: the readings disagree; retake the named face',
+    );
+    expect(find.byKey(const ValueKey('tray-split')), findsNothing);
+    final text = _allText(tester).toLowerCase();
+    for (final banned in ['exact', 'verified', 'confirmed']) {
+      expect(text, isNot(contains(banned)), reason: banned);
+    }
+  });
+
   test('every 0.7.0 withheld reason has its own words', () {
     for (final reason in [
       'no_rule_height',

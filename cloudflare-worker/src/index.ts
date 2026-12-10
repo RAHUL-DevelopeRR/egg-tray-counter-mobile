@@ -487,12 +487,15 @@ type SpanColumn = { column: number; model_boxes: number; span_count: number; wal
   duplicate_boxes: number; x_min: number; x_max: number; y_first: number; y_last: number; doubts?: string[];
   rim_count?: number | null; rim_confidence?: number | null; top_box_scale?: number; walk_filled_beside_tall?: number;
   box_levels?: number; weak_levels?: number };
-type FaceColumn = { layers: number; filled: number; doubts: string[]; scale: number; recessed: boolean; count_agreement: boolean; reason: string | null; source: string };
+type FaceColumn = { layers: number; filled: number; doubts: string[]; scale: number; recessed: boolean; count_agreement: boolean; reason: string | null; source: string;
+  step?: ColumnStep | null };
 type CellReading = { face: string; layers: number; gap_filled: number; doubts: string[]; trusted: boolean; set_aside?: string };
 type Cell = { x: number; y: number; status: string; layers: number | null; source: string; filled_layers?: number; verified?: boolean;
   readings?: CellReading[]; hidden?: boolean; assumed_layers?: number | null; assumed_range?: [number, number | null] | null;
   assumed_from?: string | null; neighbours?: { x: number; y: number; layers: number }[]; flags?: string[];
-  past_gap_layers?: number | null; past_gap_scale?: number | null; past_gap_face?: string | null };
+  past_gap_layers?: number | null; past_gap_scale?: number | null; past_gap_face?: string | null;
+  stepped_columns?: { face: string; read_layers: number; upper_boxes: number | null; lower_layers: number | null;
+    width_ratio: number | null; step_z: number | null }[] };
 const RECESS_SCALE = 0.85;
 const MAX_PERSPECTIVE_GRADIENT = 1.5;  // top-third / bottom-third layer spacing; measured frontal photos stay <= 1.42
 const MIN_RIM_CONFIDENCE = 0.5;  // rim-edge verification only vetoes when its own confidence is at least this
@@ -613,6 +616,65 @@ const ruleDoubts = (doubts: string[]) => doubts.filter(d => !NEW_DOUBTS_0_7_1.ha
 const BESIDE_TALL_REASON = "the top of this stack shows in the photo, so a layer may be counted twice; hold the phone level at mid-height and retake this face";
 const EDGE_STEP_REASON = "this column shows two stacks, or a stack partly hidden by another; stand square to the face so each stack is seen whole, and retake this face";
 type Box = { x: number; y: number; width: number; height: number; confidence: number };
+// Plan 5 Phase 1b (FR13, R6 "mixed column"; reported from the field on 20 Nov 2026: a front stack of 12 read as 16).
+// A short front stack with a taller stack behind it: the photo shows the front stack's trays and, above them, the top
+// trays of the stack behind, and the detector boxes both, so the column reads as one tall stack. The stack behind is
+// farther away, so its boxes are narrower. stepped_column: the column splits into an upper and a lower part (each at
+// least STEP_MIN_PART boxes, at the change point of log box width and height) whose median widths step down by more
+// than STEP_SCALE, and two flat parts fit the widths better than one smooth taper. Such a column is withheld (buildBlock);
+// nothing of it is counted. STEP_SCALE: a stack one tray depth (0.3 m) behind at 1.5 to 5 m looks 0.83 to 0.94 as
+// large [math, Plan 5 FR13 note]; the FR13 sweep runs to 0.97 [S]. Box widths are noisy (sd of log width about 0.04 on
+// real columns, 2026-12-03), so the step must also be STEP_MIN_Z standard errors of the jump in mean log width: a noise
+// gate set on synthetic noise (0 of 660 uniform columns at sd 0.02, 2 of 660 at sd 0.04), not on labels and not on field
+// photos. At that noise a step of 0.87 or deeper is caught, one of 0.93 to 0.97 seldom: a stepped_column is a finding,
+// its absence proves nothing. STEP_PAIR_Z: a weaker step that every photo of one corner shows (cross-view; see
+// buildBlock). Named thresholds: the user approved building the guard with "four thresholds" on 3 Dec 2026, before
+// seeing these values; the values await the user's confirmation, and any change is the user's call.
+const STEP_SCALE = 0.98;
+const STEP_MIN_PART = 3;
+const STEP_MIN_Z = 5;
+const STEP_PAIR_Z = 3;
+// The nulls are the backstop in faceColumns: a column copied after spanColumns keeps only its doubt string.
+type ColumnStep = { upper_boxes: number | null; lower_boxes: number | null; lower_layers: number | null; width_ratio: number | null;
+  height_ratio: number | null; z: number | null; strong: boolean };
+// The step of a SpanColumn, kept beside it: replay_benchmark.test.mjs pins every stack_columns key but `doubts` and the
+// four 0.7.1 measures.
+const COLUMN_STEPS = new WeakMap<object, ColumnStep>();
+
+/** ordered: a column's boxes, top first. The step where the top part is narrower, or null. */
+function columnStep(ordered: Box[]): ColumnStep | null {
+  const n = ordered.length;
+  if (n < 2 * STEP_MIN_PART) return null;
+  const lw = ordered.map(b => Math.log(b.width)), lh = ordered.map(b => Math.log(b.height)), ys = ordered.map(b => b.y);
+  const mean = (v: number[]) => v.reduce((s, x) => s + x, 0) / v.length;
+  const sse = (v: number[]) => { const m = mean(v); return v.reduce((s, x) => s + (x - m) ** 2, 0); };
+  let best: { k: number; sse: number } | null = null;
+  for (let k = STEP_MIN_PART; n - k >= STEP_MIN_PART; k++) {
+    const v = sse(lw.slice(0, k)) + sse(lw.slice(k)) + sse(lh.slice(0, k)) + sse(lh.slice(k));
+    if (best === null || v < best.sse - 1e-12) best = { k, sse: v };
+  }
+  if (best === null) return null;
+  const upper = ordered.slice(0, best.k), lower = ordered.slice(best.k);
+  const widthRatio = median(upper.map(b => b.width)) / median(lower.map(b => b.width));
+  if (!(widthRatio < STEP_SCALE)) return null;
+  // A column shot at an angle tapers smoothly; a stack behind steps. One straight line of log width against y must fit
+  // worse than the two flat parts.
+  const my = mean(ys), mw = mean(lw);
+  const sxx = ys.reduce((s, y) => s + (y - my) ** 2, 0);
+  const slope = sxx > 0 ? ys.reduce((s, y, i) => s + (y - my) * (lw[i] - mw), 0) / sxx : 0;
+  const sseLine = lw.reduce((s, v, i) => s + (v - (mw + slope * (ys[i] - my))) ** 2, 0);
+  const sseTwo = sse(lw.slice(0, best.k)) + sse(lw.slice(best.k));
+  if (!(sseTwo < sseLine)) return null;
+  // The jump in mean log width over its standard error (pooled within-part spread).
+  const spread = Math.max(Math.sqrt(sseTwo / (n - 2)), 1e-9);
+  const z = (mean(lw.slice(best.k)) - mean(lw.slice(0, best.k))) / (spread * Math.sqrt(1 / best.k + 1 / (n - best.k)));
+  if (!(z >= STEP_PAIR_Z)) return null;
+  const r3 = (v: number) => roundHalfEven(v * 1000) / 1000;
+  return { upper_boxes: best.k, lower_boxes: n - best.k,
+    lower_layers: walkLayers(lower.map(b => b.y), median(lower.map(b => b.height))).count,
+    width_ratio: r3(widthRatio), height_ratio: r3(median(upper.map(b => b.height)) / median(lower.map(b => b.height))),
+    z: r3(Math.min(z, 999)), strong: z >= STEP_MIN_Z };
+}
 
 // Boxes grouped into stack columns by x: a box joins the last column when it lies within 0.6 x the median box width
 // of that column's mean x.
@@ -676,7 +738,9 @@ function spanColumns(detections: Prediction[], frame: ImageSize | null = null): 
       const left = Math.min(...column.map(b => b.x - b.width / 2)), right = Math.max(...column.map(b => b.x + b.width / 2));
       if (left <= SIDE_TOUCH_FRACTION * frame.width || right >= (1 - SIDE_TOUCH_FRACTION) * frame.width) doubts.push("cut_at_frame_side");
     }
-    return { column: index + 1, model_boxes: column.length, span_count: roundHalfEven((ys[ys.length - 1] - ys[0]) / pitch) + 1,
+    const step = columnStep(ordered);
+    if (step?.strong) doubts.push("stepped_column");
+    const out = { column: index + 1, model_boxes: column.length, span_count: roundHalfEven((ys[ys.length - 1] - ys[0]) / pitch) + 1,
       walk_count: walk.count, walk_filled: walk.filled, walk_unresolved_gaps: walk.unresolved_gaps, perspective_gradient: walk.perspective_gradient,
       pitch_px: roundHalfEven(pitch * 100) / 100, box_height_px: roundHalfEven(height * 100) / 100, duplicate_boxes: column.length - real.length - 1,
       x_min: roundHalfEven(Math.min(...column.map(b => b.x - b.width / 2)) * 10) / 10,
@@ -684,6 +748,8 @@ function spanColumns(detections: Prediction[], frame: ImageSize | null = null): 
       y_first: roundHalfEven(ys[0] * 10) / 10, y_last: roundHalfEven(ys[ys.length - 1] * 10) / 10, doubts,
       top_box_scale: roundHalfEven(100 * Math.max(...ordered.slice(0, TOP_BOXES).map(b => b.height)) / height) / 100,
       walk_filled_beside_tall: walk.filled_beside_tall, box_levels: levels.length, weak_levels: weakLevels };
+    if (step) COLUMN_STEPS.set(out, step);
+    return out;
   });
   // Floor line: stacks stand on one floor, so a bottom box over half a pitch above both neighbours' marks a lost
   // bottom tray. Set-back stacks are left out (their bottoms sit higher), and so are the two end stacks: with one
@@ -730,7 +796,11 @@ function faceColumns(columns: SpanColumn[], name: string): FaceColumn[] {
     else if (c.walk_filled_beside_tall) reason = BESIDE_TALL_REASON;
     else if ((c.doubts ?? []).includes("column_edge_step")) reason = EDGE_STEP_REASON;
     return { layers, filled: c.walk_filled ?? 0, doubts: c.doubts ?? [], scale, recessed: scale < RECESS_SCALE,
-      count_agreement: reason === null, reason, source: name };
+      count_agreement: reason === null, reason, source: name,
+      // Fail closed: a column copied after spanColumns (a JSON round trip, a spread) loses its WeakMap entry but keeps
+      // its doubt string, and is still treated as a strong step.
+      step: COLUMN_STEPS.get(c) ?? ((c.doubts ?? []).includes("stepped_column") ? { upper_boxes: null, lower_boxes: null,
+        lower_layers: null, width_ratio: null, height_ratio: null, z: null, strong: true } : null) };
   });
 }
 
@@ -776,13 +846,16 @@ function assumeHidden(cells: Cell[], X: number, Y: number, height: number | null
 // "confirmed": every block that uses the rule is at most estimated.
 type RuleBasis = "two_faces" | "strict_sides" | "doubted_allowed" | "any_photo";
 type RuleOptions = { basis: RuleBasis; plurality: boolean; coverRange: boolean; taller: "withhold" | "note";
-  backCorner: "withhold" | "warn"; oneSide: "withhold" | "wall_full"; heightRange: [number, number] | null; stackBehind?: boolean };
+  backCorner: "withhold" | "warn"; oneSide: "withhold" | "wall_full"; heightRange: [number, number] | null; stackBehind?: boolean;
+  mixedColumn?: "withhold" };
 // Decision 3 (open; default (a)): basis "two_faces" = (a), "strict_sides" = (a') a side that repeats the front never
 // counts, "any_photo" = (b) two stacks in any photo, no back corner needed, "doubted_allowed" = (c) as (a) with doubted and
 // gap-filled readings. Decision 4 (answered "sometimes"): coverRange on, plurality guard off. Decisions 5 (taller), 6
-// (back corner), 7 (one side) and 10 (height range) at the plan's defaults.
+// (back corner), 7 (one side) and 10 (height range) at the plan's defaults. mixedColumn (Plan 5 Phase 1b, approved by the
+// user on 3 Dec 2026): a stepped column is withheld. A value that counts its lower part waits on Plan 5 Decision 18 and
+// the user's OK.
 const RULE_DEFAULTS: Readonly<RuleOptions> = Object.freeze({ basis: "two_faces", plurality: false, coverRange: true, taller: "withhold",
-  backCorner: "withhold", oneSide: "withhold", heightRange: null } as RuleOptions);
+  backCorner: "withhold", oneSide: "withhold", heightRange: null, mixedColumn: "withhold" } as RuleOptions);
 const RULE_FACE_ORDER = ["straight", "left", "right"];
 type RuleStack = { x: number; y: number; face: string; layers: number };
 type RuleSummary = {
@@ -1113,10 +1186,38 @@ function buildBlock(straightCols: SpanColumn[], leftCols: SpanColumn[], rightCol
     const names = readings.map(r => r.name);
     const source = names.join("+");
     const corner = cell.y === 0 && readings.length > 1;
+    // Phase 1b: a stepped column mixes a front stack with the top of the stack behind it (FR13). Its reading is never a
+    // count, never verifies the stack and never sets H; nothing of it is counted, and past_gap_layers is never written.
+    // Any photo seeing the step decides: two photos that read a stepped corner the same see one mix from two sides
+    // (FR13-corner), and box noise hides most small steps, so a second photo reading it "clean" rescues nothing.
+    // Cross-view: one photo with a strong step decides; so do two or more photos that all show at least a weak one. A
+    // stepped column whose pitch reads as set back is not a gap either: the far part sets the pitch, the near part is a
+    // front stack (FR13 at scale 0.80 with box noise read the front partial of 8 as missing, 271 for 279).
+    const withStep = readings.filter(r => r.col.step);
+    const stepped = withStep.some(r => r.col.step!.strong) || (readings.length > 1 && withStep.length === readings.length) ? withStep : [];
+    const hints = stepped.map(r => ({ face: r.name, read_layers: r.col.layers, upper_boxes: r.col.step!.upper_boxes,
+      lower_layers: r.col.step!.lower_layers, width_ratio: r.col.step!.width_ratio, step_z: r.col.step!.z }));
     const unsure = readings.filter(r => !r.col.count_agreement);
     for (const r of unsure) conflicts.push({ cell: [cell.x, cell.y], reason: `${r.name.toUpperCase()}: ${r.col.reason}` });
     if (unsure.length) {
-      Object.assign(cell, { status: "rescan", layers: readings[0].col.recessed ? 0 : readings[0].col.layers, source });
+      // On 0.7.3 the earlier retake reasons (0.7.1 edge step, layer counts, ...) answer first and keep their wording. A
+      // stepped reading on such a cell still marks it (stepped_columns), so no provisional front-row figure carries the
+      // mixed reading (4 Dec review: a stepped STRAIGHT corner whose side photo had a retake reason gave
+      // front_row_counted 99 for a front row of 91 [S]).
+      Object.assign(cell, { status: "rescan", layers: readings[0].col.recessed ? 0 : readings[0].col.layers, source,
+        ...(stepped.length ? { stepped_columns: hints } : {}) });
+      continue;
+    }
+    // RuleOptions.mixedColumn has one value, "withhold"; any other value is ignored here (fail closed).
+    if (stepped.length) {
+      // The retake wording is a placeholder until the user approves it (no document specifies it).
+      for (const r of stepped) {
+        const top = r.col.step!.upper_boxes === null ? "the top boxes" : `the top ${r.col.step!.upper_boxes} boxes`;
+        conflicts.push({ cell: [cell.x, cell.y], reason: `${r.name.toUpperCase()}: ${top} of the stack at (${cell.x}, ${cell.y}) ` +
+          `are narrower than the ones below: a stack behind may show above it, so its height cannot be read from this photo; ` +
+          `retake this face closer, square on to that stack` });
+      }
+      Object.assign(cell, { status: "conflict", layers: null, source, stepped_columns: hints });
       continue;
     }
     if (new Set(readings.map(r => r.col.recessed)).size > 1) {
@@ -2309,7 +2410,9 @@ function modelDiagnostics(scanId: string, results: Record<string, ViewInference>
         assumed_trays: whatInventory.assumed_trays, assumed_stacks: whatInventory.assumed_stacks, estimated_total: whatInventory.estimated_total };
     }
     provisional = { kind, reason: sides[faulty[0]].reason, if_depth: ifDepth,
-      front_row_counted: front.every(c => c.count_agreement) ? front.filter(c => !c.recessed).reduce((s, c) => s + c.layers, 0) : null };
+      // Phase 1b: a stepped front column's reading includes the stack behind it (FR13 without a declaration gave 91 for 79).
+      front_row_counted: front.every(c => c.count_agreement) && !assembled.cells.some(c => c.stepped_columns)
+        ? front.filter(c => !c.recessed).reduce((s, c) => s + c.layers, 0) : null };
   }
   // A rule check names its own reason; its provisional figures stay in block.rule (app 0.6.x would title any inventory
   // provisional "DEPTH NOT PROVEN").
@@ -2460,7 +2563,10 @@ async function reconstructPair(request: Request, env: Bindings) {
 // Open mode (AUTH_MODE unset or "open") never reaches this code: jobs and idempotency are enforce-only, so the
 // installed 0.4.11 app keeps exactly today's answers until production is promoted. Observe mode reaches it for
 // every request that carries a credential.
-const PIPELINE_VERSION = "worker-0.7.3";
+// worker-0.7.4 (10 Dec 2026): the recovered 0.7.3 plus the Plan 5 Phase 1b stepped-column guard (columnStep,
+// STEP_* constants), deployed to staging with the user's OK. Only this label changed for it; the job fingerprint
+// (version 3) does not include it, so stored jobs still match.
+const PIPELINE_VERSION = "worker-0.7.4";
 // How long a claimed job is left to its attempt before a retry may take it over. Cloudflare keeps waitUntil work alive
 // for at most 30 s after the client disconnects, so an attempt whose phone gave up (the app's 90 s receive timeout, or
 // a dropped link the edge noticed) is cancelled by about 120 s after the claim and writes nothing; one whose
